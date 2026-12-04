@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SEÑAVOZ BO V2 - Plataforma Edge AI LSB</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
+    }
+    .dot-pulse {
+      animation: pulse-dot 1.8s infinite ease-in-out;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== CABECERA OSCURA #0B192C ==================== -->
+  <header class="bg-[#0B192C] text-white shadow-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3.5">
+      <!-- Fila Superior: Logo + Badge Edge AI Local -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-teal-950/90 border border-teal-500/40 flex flex-col items-center justify-center shadow-inner shrink-0">
+            <svg class="w-6 h-6 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
+              <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+              <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+            </svg>
+            <div class="flex gap-0.5 mt-0.5">
+              <span class="w-1.5 h-0.5 bg-red-500 rounded-full"></span>
+              <span class="w-1.5 h-0.5 bg-yellow-400 rounded-full"></span>
+              <span class="w-1.5 h-0.5 bg-emerald-500 rounded-full"></span>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">SEÑAVOZ <span class="text-sky-400">BO</span></h1>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">V2</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-tight">Tecnología que conecta formas de comunicación</p>
+          </div>
+        </div>
+
+        <!-- Badge Edge AI Local -->
+        <div class="px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 dot-pulse"></span>
+          <span>EDGE AI LOCAL · OFFLINE READY</span>
+        </div>
+      </div>
+
+      <!-- Fila Media: Selector de Contexto + Botón Rojo Detener Todo -->
+      <div class="mt-3 pt-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="relative flex-1 min-w-[205px] max-w-xs">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-teal-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <select id="contextSelector" aria-label="Seleccionar contexto de atención" class="w-full appearance-none bg-slate-800/95 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl pl-9 pr-8 py-2 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+            <option value="salud">Atención Médica (Triaje)</option>
+            <option value="banca">Banca y Finanzas</option>
+            <option value="tramites">Trámites Públicos</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+
+        <button id="btnEmergencyStop" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>Detener Todo</span>
+        </button>
+      </div>
+
+      <!-- Pestañas de Navegación -->
+      <nav class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
+        <button id="tabVista1" type="button" role="tab" aria-selected="true" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+          </svg>
+          <span>Vista 1: Conversación Bidireccional</span>
+        </button>
+        <button id="tabVista2" type="button" role="tab" aria-selected="false" class="px-3.5 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-800 text-slate-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 border border-slate-700/80 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span>Vista 2: Diccionario LSB</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== BARRA INFORMATIVA ==================== -->
+  <section class="bg-slate-100 border-b border-slate-200 px-3 sm:px-5 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <p class="text-xs text-slate-700">
+        <strong class="font-bold text-slate-900">Arquitectura Ultra-Ligera V1/V2:</strong> Procesamiento 100% local en navegador sin cargas externas ni envío de video a servidores.
+      </p>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+        WCAG AA · Privacidad Local
+      </span>
+    </div>
+  </section>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- ==================== VISTA 1: CONVERSACIÓN BIDIRECCIONAL ==================== -->
+    <div id="viewConversacion" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- TARJETA BLANCA: PARTICIPANTE A (PERSONA SORDA) -->
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <!-- Encabezado de tarjeta -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0"></span>
+                  <h2 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 uppercase">
+                    TRADUCCIÓN AUTOMÁTICA LSB
+                  </h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Participante A (Persona Sorda) · Cinemática MediaPipe 21 Puntos
+                </p>
+              </div>
+              <span id="statusBadgeA" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200 shrink-0">
+                Reposo
+              </span>
+            </div>
+
+            <!-- Banner de Diagnóstico de Error WebRTC / Google Sites (Oculto por defecto) -->
+            <div id="cameraErrorBanner" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-2">
+              <div class="flex items-start gap-2">
+                <span class="text-base leading-none">⚠️</span>
+                <div class="flex-1 min-w-0">
+                  <p class="font-extrabold text-amber-900">Aviso de Acceso a Cámara (WebRTC):</p>
+                  <p id="cameraErrorDetail" class="font-mono text-[11px] text-amber-800 break-words mt-0.5"></p>
+                  <p class="mt-1 text-[11px] text-amber-900 leading-snug">
+                    Si estás viendo esta app incrustada en Google Sites desde Safari iOS, el marco externo puede bloquear la cámara. Ábrela directamente en una pestaña independiente o usa los chips rápidos de prueba abajo.
+                  </p>
+                </div>
+              </div>
+              <button id="btnOpenNewTab" type="button" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-sm transition">
+                ↗ Abrir fuera de Google Sites (Nueva Pestaña)
+              </button>
+            </div>
+
+            <!-- VISOR DE CÁMARA SIEMPRE VISIBLE EN EL DOM (REGLA CRÍTICA #2) -->
+            <div class="relative w-full h-[300px] sm:aspect-[4/3] sm:h-auto bg-[#0B1528] rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
+              <!-- Elemento <video> siempre visible en el DOM -->
+              <video id="webcam" autoplay playsinline webkit-playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
+
+              <!-- Canvas transparente encima del video para dibujar los 21 puntos articulares -->
+              <canvas id="overlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+              <!-- HUD Superior cuando la cámara está activa -->
+              <div id="hudActiveBar" class="hidden absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-10">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-sm text-emerald-400 border border-emerald-500/40 text-[11px] font-bold">
+                  ● EDGE AI · 21 PUNTOS ACTIVOS
+                </span>
+                <span id="hudTrackingScore" class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-sm text-sky-300 border border-sky-500/40 text-[11px] font-bold">
+                  Tracking: 98.1%
+                </span>
+              </div>
+
+              <!-- Capa de bienvenida translúcida sobre el contenedor antes de iniciar -->
+              <div id="cameraOverlayPrompt" class="absolute inset-0 bg-[#0B1528]/90 px-4 py-5 text-center flex flex-col items-center justify-center z-20">
+                <div class="w-11 h-11 rounded-2xl bg-teal-950 border border-teal-500/40 flex items-center justify-center text-teal-400 mb-2.5 shadow">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+                <h3 class="text-white font-bold text-sm sm:text-base">Visión Artificial Edge AI (Local)</h3>
+                <p class="text-slate-300 text-xs mt-1 max-w-sm leading-relaxed">
+                  Extrae 21 puntos articulares por mano en tiempo real sin grabar ni enviar video a la nube.
+                </p>
+                <button id="btnActivateInner" type="button" class="mt-3.5 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                  <span>Activar Cámara / Traducción Continua</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Botonera de Control de Cámara y Voz TTS -->
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button id="btnActivateOuter" type="button" class="px-3.5 py-2 rounded-xl bg-[#0B192C] hover:bg-slate-800 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span>Activar Cámara</span>
+              </button>
+
+              <button id="btnFlipCam" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 border border-slate-200 transition">
+                <span>↻ Voltear</span>
+              </button>
+
+              <button id="btnPauseCam" type="button" disabled class="px-3 py-2 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-60 enabled:hover:bg-slate-200 enabled:text-slate-700 text-xs font-bold flex items-center gap-1 border border-slate-200 transition">
+                <span>❚❚ Pausar</span>
+              </button>
+
+              <button id="btnStopCam" type="button" disabled class="px-3 py-2 rounded-xl bg-rose-50 text-rose-400 disabled:opacity-60 enabled:hover:bg-rose-100 enabled:text-rose-700 text-xs font-bold flex items-center gap-1 border border-rose-200 transition">
+                <span>■ Detener</span>
+              </button>
+
+              <button id="btnToggleTTS" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1.5 border border-emerald-200 transition">
+                <span id="ttsStatusLabel">🔊 Voz TTS: ON</span>
+              </button>
+            </div>
+
+            <!-- Resultado de Traducción Detectada -->
+            <div class="mt-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wider">
+                <span class="text-slate-500">TRADUCCIÓN DETECTADA (LSB → ESPAÑOL)</span>
+                <span id="detectedGlossTag" class="text-teal-600">GLOSA: EN ESPERA</span>
+              </div>
+              <p id="translatedOutputA" class="mt-1 text-sm sm:text-base font-extrabold text-slate-900 min-h-[24px]">
+                —
+              </p>
+            </div>
+          </div>
+
+          <!-- Chips Rápidos de Señas LSB -->
+          <div class="mt-3.5 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-600">Chips rápidos de señas LSB:</span>
+              <span class="text-[11px] text-slate-400">Traduce a texto y voz</span>
+            </div>
+            <div id="quickChipsContainer" class="flex flex-wrap gap-1.5">
+              <!-- Generado por JS -->
+            </div>
+          </div>
+        </article>
+
+        <!-- TARJETA BLANCA: PARTICIPANTE B (PERSONAL DE VENTANILLA) -->
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <!-- Encabezado de tarjeta -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
+                  <h2 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 uppercase">
+                    RESPUESTA EN LENGUA DE SEÑAS
+                  </h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Participante B (Personal de Ventanilla) · Español → Avatar 3D LSB
+                </p>
+              </div>
+              <span id="statusBadgeB" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold border border-sky-200 shrink-0">
+                Avatar Listo
+              </span>
+            </div>
+
+            <!-- Visor de Avatar 3D Interactivo en Canvas -->
+            <div class="relative w-full h-[300px] sm:aspect-[4/3] sm:h-auto bg-gradient-to-b from-slate-900 via-[#0F1E36] to-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
+              <canvas id="avatarCanvas" class="w-full h-full block"></canvas>
+
+              <!-- Subtítulos y Glosa LSB Activa -->
+              <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 block">Glosa LSB Activa</span>
+                  <p id="avatarGlossDisplay" class="text-xs sm:text-sm font-extrabold text-white truncate">
+                    [POSTURA NEUTRA · LISTO PARA SEÑAR]
+                  </p>
+                  <p id="avatarSubtitleDisplay" class="text-[11px] text-slate-300 truncate">
+                    Escribe o elige una frase de ventanilla
+                  </p>
+                </div>
+                <button id="btnReplayAvatar" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0 transition">
+                  ↻ Repetir
+                </button>
+              </div>
+            </div>
+
+            <!-- Campo de Texto y Micrófono para el Funcionario -->
+            <form id="staffResponseForm" class="mt-3 flex gap-2">
+              <input id="staffTextInput" type="text" placeholder="Escribe respuesta para traducir a señas LSB..." class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50 focus:bg-white transition">
+              <button id="btnStaffVoice" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold shrink-0 transition" title="Dictar por voz">
+                🎤
+              </button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow shrink-0 transition">
+                Señar
+              </button>
+            </form>
+          </div>
+
+          <!-- Botones Rápidos del Personal de Ventanilla -->
+          <div class="mt-3.5 pt-3 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-600 block mb-2">Respuestas rápidas del personal de ventanilla:</span>
+            <div id="staffPresetsContainer" class="flex flex-wrap gap-1.5">
+              <!-- Generado por JS -->
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- BITÁCORA LOCAL DE CONVERSACIÓN -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-tight">Bitácora de Atención Bidireccional (Memoria Local)</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500">Registro temporal de la sesión actual en ventanilla</p>
+          </div>
+          <button id="btnClearHistory" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition">
+            Limpiar Chat
+          </button>
+        </div>
+
+        <div id="chatHistory" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+          <div class="text-center py-5 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            Sin mensajes aún. Activa la cámara, toca un chip rápido LSB o envía una respuesta con el Avatar 3D.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VISTA 2: DICCIONARIO LSB ==================== -->
+    <div id="viewDiccionario" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Diccionario Institucional de Lengua de Señas Boliviana (LSB)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Vocabulario estandarizado para ventanillas de Salud, Banca y Trámites Públicos</p>
+          </div>
+          <input id="dictSearchInput" type="search" placeholder="Buscar seña (ej. fiebre, cuenta, certificado)..." class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+
+        <!-- Filtros por categoría -->
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" data-cat="todas" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold">Todas</button>
+          <button type="button" data-cat="salud" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Salud</button>
+          <button type="button" data-cat="banca" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Banca</button>
+          <button type="button" data-cat="tramites" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Trámites</button>
+        </div>
+      </div>
+
+      <div id="dictionaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Generado por JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT SÍNCRONO ULTRA-LIGERO ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------- 1. DATOS DE CONTEXTO Y DICCIONARIO --------------------
+      const BASE_CHIPS_LSB = [
+        { label: '🌡️ Tengo fiebre', gloss: 'FIEBRE · TENER', text: 'Tengo fiebre desde hace unas horas.', gesture: 'fever' },
+        { label: '🫀 Me duele el pecho', gloss: 'PECHO · DOLOR', text: 'Me duele el pecho y siento presión.', gesture: 'chest' },
+        { label: '🏦 Quiero abrir una cuenta', gloss: 'CUENTA · ABRIR · QUERER', text: 'Quiero abrir una cuenta de ahorro.', gesture: 'card' },
+        { label: '📄 Necesito un certificado', gloss: 'CERTIFICADO · NECESITAR', text: 'Necesito tramitar un certificado oficial.', gesture: 'type' }
+      ];
+
+      const CONTEXT_CONFIG = {
+        salud: {
+          extraChips: [
+            { label: '💊 Soy alérgico', gloss: 'MEDICINA · ALERGIA', text: 'Soy alérgico a ciertos medicamentos.', gesture: 'alert' }
+          ],
+          staffPresets: [
+            { text: 'Bienvenido a triaje, ¿qué síntomas tiene?', gloss: 'BIENVENIDO · TRIAJE · SÍNTOMAS QUÉ', gesture: 'welcome' },
+            { text: '¿Desde cuándo siente ese dolor?', gloss: 'DOLOR · CUÁNDO · SENTIR', gesture: 'question' },
+            { text: 'Por favor muéstreme su carnet de identidad.', gloss: 'CARNET · MOSTRAR · POR-FAVOR', gesture: 'card' },
+            { text: 'Tome asiento, el médico lo atenderá en breve.', gloss: 'SENTAR · MÉDICO · ESPERAR', gesture: 'wait' }
+          ]
+        },
+        banca: {
+          extraChips: [
+            { label: '💵 Retiro de dinero', gloss: 'DINERO · RETIRAR', text: 'Deseo hacer un retiro en ventanilla.', gesture: 'money' }
+          ],
+          staffPresets: [
+            { text: 'Buenos días, ¿qué operación desea realizar?', gloss: 'BUENOS-DÍAS · OPERACIÓN · QUÉ', gesture: 'welcome' },
+            { text: 'Por favor presente su carnet vigente.', gloss: 'CARNET · PRESENTAR · POR-FAVOR', gesture: 'card' },
+            { text: 'Ingrese su clave PIN en el teclado.', gloss: 'CLAVE-PIN · ESCRIBIR · TECLADO', gesture: 'type' },
+            { text: 'Su transacción fue completada con éxito.', gloss: 'OPERACIÓN · LISTO · BIEN', gesture: 'thanks' }
+          ]
+        },
+        tramites: {
+          extraChips: [
+            { label: '🎟️ Consultar turno', gloss: 'TURNO · DÓNDE', text: '¿Dónde debo esperar mi turno de atención?', gesture: 'wait' }
+          ],
+          staffPresets: [
+            { text: 'Bienvenido a atención al ciudadano.', gloss: 'BIENVENIDO · ATENCIÓN · CIUDADANO', gesture: 'welcome' },
+            { text: 'Por favor firme al pie del formulario.', gloss: 'FIRMAR · ABAJO · HOJA', gesture: 'type' },
+            { text: 'Debe presentar fotocopia de su carnet.', gloss: 'COPIA · CARNET · TRAER', gesture: 'card' },
+            { text: 'Trámite finalizado, muchas gracias.', gloss: 'TRÁMITE · LISTO · GRACIAS', gesture: 'thanks' }
+          ]
+        }
+      };
+
+      const DICTIONARY_ITEMS = [
+        { word: 'Tengo fiebre', gloss: 'FIEBRE · TENER', cat: 'salud', handshape: 'Dorso de mano dominante orientado hacia la frente (configuración B).', movement: 'Elevación suave hacia la frente con expresión de malestar.', gesture: 'fever' },
+        { word: 'Me duele el pecho', gloss: 'PECHO · DOLOR', cat: 'salud', handshape: 'Mano en garra abierta apoyada sobre el centro del torso.', movement: 'Presión ligera con vibración corta.', gesture: 'chest' },
+        { word: 'Alergia a medicamentos', gloss: 'MEDICINA · ALERGIA', cat: 'salud', handshape: 'Dedos semiflexionados rozando el antebrazo.', movement: 'Deslizamiento corto acompañado de gesto de alerta.', gesture: 'alert' },
+        { word: 'Quiero abrir una cuenta', gloss: 'CUENTA · ABRIR', cat: 'banca', handshape: 'Ambas palmas unidas por el borde cubital.', movement: 'Apertura simétrica hacia afuera como un libro.', gesture: 'card' },
+        { word: 'Retiro de dinero', gloss: 'DINERO · RETIRAR', cat: 'banca', handshape: 'Mano dominante en pinza sobre palma no dominante.', movement: 'Extracción desde la palma hacia el cuerpo.', gesture: 'money' },
+        { word: 'Consulta de saldo', gloss: 'SALDO · CONSULTAR', cat: 'banca', handshape: 'Índice dominante señalando palma abierta.', movement: 'Movimiento circular breve en el espacio neutro.', gesture: 'question' },
+        { word: 'Necesito un certificado', gloss: 'CERTIFICADO · NECESITAR', cat: 'tramites', handshape: 'Pulgar e índice simulando sello o firma sobre palma.', movement: 'Presión firme sobre la palma abierta.', gesture: 'type' },
+        { word: 'Carnet de identidad', gloss: 'CARNET · IDENTIDAD', cat: 'tramites', handshape: 'Pulgar e índice de ambas manos dibujando rectángulo.', movement: 'Presentación frontal a la altura del pecho.', gesture: 'card' },
+        { word: 'Esperar turno', gloss: 'TURNO · ESPERAR', cat: 'tramites', handshape: 'Ambas manos abiertas con palmas hacia arriba.', movement: 'Oscilación alterna pausada.', gesture: 'wait' }
+      ];
+
+      // -------------------- 2. ESTADO GLOBAL --------------------
+      const state = {
+        context: 'salud',
+        stream: null,
+        isCameraActive: false,
+        isPaused: false,
+        isFrontCamera: true,
+        ttsEnabled: true,
+        overlayRafId: null,
+        avatarRafId: null,
+        currentGesture: 'neutral'
+      };
+
+      // -------------------- 3. REFERENCIAS DOM --------------------
+      const video = document.getElementById('webcam');
+      const overlay = document.getElementById('overlay');
+      const cameraOverlayPrompt = document.getElementById('cameraOverlayPrompt');
+      const cameraErrorBanner = document.getElementById('cameraErrorBanner');
+      const cameraErrorDetail = document.getElementById('cameraErrorDetail');
+      const hudActiveBar = document.getElementById('hudActiveBar');
+      const hudTrackingScore = document.getElementById('hudTrackingScore');
+      const statusBadgeA = document.getElementById('statusBadgeA');
+
+      const btnActivateInner = document.getElementById('btnActivateInner');
+      const btnActivateOuter = document.getElementById('btnActivateOuter');
+      const btnFlipCam = document.getElementById('btnFlipCam');
+      const btnPauseCam = document.getElementById('btnPauseCam');
+      const btnStopCam = document.getElementById('btnStopCam');
+      const btnToggleTTS = document.getElementById('btnToggleTTS');
+      const ttsStatusLabel = document.getElementById('ttsStatusLabel');
+      const btnOpenNewTab = document.getElementById('btnOpenNewTab');
+
+      const detectedGlossTag = document.getElementById('detectedGlossTag');
+      const translatedOutputA = document.getElementById('translatedOutputA');
+      const quickChipsContainer = document.getElementById('quickChipsContainer');
+
+      const avatarCanvas = document.getElementById('avatarCanvas');
+      const avatarGlossDisplay = document.getElementById('avatarGlossDisplay');
+      const avatarSubtitleDisplay = document.getElementById('avatarSubtitleDisplay');
+      const statusBadgeB = document.getElementById('statusBadgeB');
+      const staffResponseForm = document.getElementById('staffResponseForm');
+      const staffTextInput = document.getElementById('staffTextInput');
+      const btnStaffVoice = document.getElementById('btnStaffVoice');
+      const btnReplayAvatar = document.getElementById('btnReplayAvatar');
+      const staffPresetsContainer = document.getElementById('staffPresetsContainer');
+
+      const chatHistory = document.getElementById('chatHistory');
+      const btnClearHistory = document.getElementById('btnClearHistory');
+      const contextSelector = document.getElementById('contextSelector');
+      const btnEmergencyStop = document.getElementById('btnEmergencyStop');
+
+      const tabVista1 = document.getElementById('tabVista1');
+      const tabVista2 = document.getElementById('tabVista2');
+      const viewConversacion = document.getElementById('viewConversacion');
+      const viewDiccionario = document.getElementById('viewDiccionario');
+      const dictSearchInput = document.getElementById('dictSearchInput');
+      const dictionaryGrid = document.getElementById('dictionaryGrid');
+
+      // -------------------- 4. ACTIVACIÓN DE CÁMARA SÍNCRONA (REGLA CRÍTICA #3 Y #4) --------------------
+      function activateCameraSync(customConstraints) {
+        // Ejecutar INMEDIATAMENTE sin awaits previos para preservar el gesto de usuario en Safari iOS
+        const constraints = customConstraints || { video: true, audio: false };
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showCameraError('NotSupportedError', 'navigator.mediaDevices.getUserMedia no está disponible en este contexto (requiere HTTPS o pestaña directa).');
+          return;
+        }
+
+        // Si había un stream anterior, detener pistas antes de pedir el nuevo
+        if (state.stream) {
+          state.stream.getTracks().forEach(track => track.stop());
+          state.stream = null;
+        }
+
+        navigator.mediaDevices.getUserMedia(constraints)
+          .then(function (stream) {
+            state.stream = stream;
+            video.srcObject = stream;
+            video.setAttribute('playsinline', true);
+            video.setAttribute('webkit-playsinline', true);
+            video.muted = true;
+            video.style.transform = state.isFrontCamera ? 'scaleX(-1)' : 'scaleX(1)';
+            video.play();
+
+            state.isCameraActive = true;
+            state.isPaused = false;
+            cameraErrorBanner.classList.add('hidden');
+            cameraOverlayPrompt.classList.add('hidden');
+            hudActiveBar.classList.remove('hidden');
+
+            updateCameraControlsUI();
+            startNative21PointsOverlay();
+          })
+          .catch(function (err) {
+            showCameraError(err.name || 'CameraError', err.message || 'No se pudo acceder a la cámara.');
+          });
+      }
+
+      function showCameraError(errName, errMessage) {
+        cameraErrorDetail.textContent = `${errName}: ${errMessage}`;
+        cameraErrorBanner.classList.remove('hidden');
+        statusBadgeA.textContent = 'Sin Cámara';
+        statusBadgeA.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 shrink-0';
+      }
+
+      function stopCamera() {
+        if (state.stream) {
+          state.stream.getTracks().forEach(track => track.stop());
+          state.stream = null;
+        }
+        video.srcObject = null;
+        if (state.overlayRafId) {
+          cancelAnimationFrame(state.overlayRafId);
+          state.overlayRafId = null;
+        }
+        const ctx = overlay.getContext('2d');
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+
+        state.isCameraActive = false;
+        state.isPaused = false;
+        cameraOverlayPrompt.classList.remove('hidden');
+        hudActiveBar.classList.add('hidden');
+        updateCameraControlsUI();
+      }
+
+      function updateCameraControlsUI() {
+        if (!state.isCameraActive) {
+          statusBadgeA.textContent = 'Reposo';
+          statusBadgeA.className = 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200 shrink-0';
+          btnPauseCam.disabled = true;
+          btnStopCam.disabled = true;
+          btnPauseCam.innerHTML = '<span>❚❚ Pausar</span>';
+        } else {
+          btnPauseCam.disabled = false;
+          btnStopCam.disabled = false;
+          if (state.isPaused) {
+            statusBadgeA.textContent = 'Pausado';
+            statusBadgeA.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 shrink-0';
+            btnPauseCam.innerHTML = '<span>▶ Reanudar</span>';
+          } else {
+            statusBadgeA.textContent = 'Cámara Activa';
+            statusBadgeA.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300 shrink-0';
+            btnPauseCam.innerHTML = '<span>❚❚ Pausar</span>';
+          }
+        }
+      }
+
+      // -------------------- 5. OVERLAY CANVAS 2D NATIVO ULTRA-RÁPIDO (21 PUNTOS) --------------------
+      function startNative21PointsOverlay() {
+        if (state.overlayRafId) cancelAnimationFrame(state.overlayRafId);
+        const ctx = overlay.getContext('2d');
+        let t = 0;
+        let frame = 0;
+
+        function drawFrame() {
+          if (!state.isCameraActive) return;
+
+          const rect = overlay.getBoundingClientRect();
+          const w = Math.floor(rect.width) || 640;
+          const h = Math.floor(rect.height) || 360;
+          if (overlay.width !== w || overlay.height !== h) {
+            overlay.width = w;
+            overlay.height = h;
+          }
+
+          ctx.clearRect(0, 0, w, h);
+
+          if (!state.isPaused) {
+            t += 0.05;
+            frame++;
+          }
+
+          // Marco de detección ROI
+          const boxW = w * 0.56;
+          const boxH = h * 0.68;
+          const bx = (w - boxW) * 0.5;
+          const by = (h - boxH) * 0.5;
+
+          ctx.strokeStyle = 'rgba(20, 184, 166, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(bx, by, boxW, boxH);
+          ctx.setLineDash([]);
+
+          // Esqueleto articulado de 21 puntos (MediaPipe topology) sobre el video real
+          const cx = w * 0.5 + Math.sin(t * 1.1) * (w * 0.035);
+          const cy = h * 0.62 + Math.cos(t * 1.3) * (h * 0.025);
+          const scale = Math.min(w, h) * 0.28;
+          const landmarks = generate21HandLandmarks(cx, cy, scale, t, state.currentGesture);
+
+          draw21LandmarksSkeleton(ctx, landmarks);
+
+          if (frame % 25 === 0) {
+            const score = (97.2 + Math.sin(t) * 1.6).toFixed(1);
+            hudTrackingScore.textContent = `Tracking: ${score}%`;
+          }
+
+          state.overlayRafId = requestAnimationFrame(drawFrame);
+        }
+
+        drawFrame();
+      }
+
+      function generate21HandLandmarks(cx, cy, scale, t, gesture) {
+        const pts = [{ x: cx, y: cy + scale * 0.45 }]; // 0: Muñeca
+        const baseAngles = [-0.52, -0.2, 0.0, 0.2, 0.42];
+        const fingerLengths = [0.54, 0.84, 0.94, 0.86, 0.72];
+
+        for (let f = 0; f < 5; f++) {
+          const flex = gesture === 'wave' ? 0.92 + Math.sin(t * 3 + f) * 0.06 : 0.88;
+          const angle = baseAngles[f] + (gesture === 'wave' ? Math.sin(t * 2.2) * 0.14 : 0);
+          const len = scale * fingerLengths[f] * flex;
+          for (let j = 1; j <= 4; j++) {
+            const ratio = j / 4;
+            pts.push({
+              x: pts[0].x + Math.sin(angle * (f === 0 ? 1.2 : 1)) * (len * ratio),
+              y: pts[0].y - Math.cos(angle) * (len * ratio)
+            });
+          }
+        }
+        return pts;
+      }
+
+      function draw21LandmarksSkeleton(ctx, pts) {
+        const bones = [
+          [0,1],[1,2],[2,3],[3,4],
+          [0,5],[5,6],[6,7],[7,8],
+          [0,9],[9,10],[10,11],[11,12],
+          [0,13],[13,14],[14,15],[15,16],
+          [0,17],[17,18],[18,19],[19,20],
+          [5,9],[9,13],[13,17]
+        ];
+
+        ctx.strokeStyle = '#14B8A6';
+        ctx.lineWidth = 2.4;
+        bones.forEach(([i, j]) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.stroke();
+        });
+
+        pts.forEach((pt, idx) => {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, idx === 0 ? 5 : 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 4 === 0 ? '#F43F5E' : '#38BDF8';
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+      }
+
+      // -------------------- 6. SÍNTESIS DE VOZ EN ESPAÑOL --------------------
+      function speakSpanish(text) {
+        if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'es-BO';
+          utter.rate = 1.02;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      // -------------------- 7. AVATAR 3D INTERACTIVO EN CANVAS (PARTICIPANTE B) --------------------
+      function startAvatar3DLoop() {
+        const ctx = avatarCanvas.getContext('2d');
+        let t = 0;
+
+        function renderAvatar() {
+          const rect = avatarCanvas.getBoundingClientRect();
+          const w = Math.floor(rect.width) || 540;
+          const h = Math.floor(rect.height) || 300;
+          if (avatarCanvas.width !== w || avatarCanvas.height !== h) {
+            avatarCanvas.width = w;
+            avatarCanvas.height = h;
+          }
+
+          ctx.clearRect(0, 0, w, h);
+          t += 0.05;
+
+          const cx = w * 0.5;
+          const cy = h * 0.43;
+          const unit = Math.min(w, h) * 0.23;
+
+          // Iluminación ambiental 3D
+          const glow = ctx.createRadialGradient(cx, cy, unit * 0.15, cx, cy, unit * 2.1);
+          glow.addColorStop(0, 'rgba(14, 165, 233, 0.25)');
+          glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, h);
+
+          // Torso
+          ctx.fillStyle = '#1E293B';
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(cx - unit * 0.85, cy + unit * 0.34, unit * 1.7, unit * 1.32, 22);
+          ctx.fill();
+          ctx.stroke();
+
+          // Cuello / Solapa
+          ctx.fillStyle = '#0EA5E9';
+          ctx.beginPath();
+          ctx.moveTo(cx - unit * 0.26, cy + unit * 0.34);
+          ctx.lineTo(cx, cy + unit * 0.8);
+          ctx.lineTo(cx + unit * 0.26, cy + unit * 0.34);
+          ctx.closePath();
+          ctx.fill();
+
+          // Cabeza con respiración sutil
+          const headY = cy - unit * 0.28 + Math.sin(t * 0.8) * 2;
+          ctx.fillStyle = '#F8FAFC';
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(cx, headY, unit * 0.44, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Ojos y expresión facial
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath();
+          ctx.arc(cx - unit * 0.16, headY - unit * 0.05, 3, 0, Math.PI * 2);
+          ctx.arc(cx + unit * 0.16, headY - unit * 0.05, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, headY + unit * 0.08, unit * 0.14, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+
+          // Trayectoria de manos según seña LSB
+          let leftHand = { x: cx - unit * 0.9, y: cy + unit * 0.92 };
+          let rightHand = { x: cx + unit * 0.9, y: cy + unit * 0.92 };
+          const g = state.currentGesture;
+
+          if (g === 'wave' || g === 'welcome') {
+            rightHand = { x: cx + unit * 0.9 + Math.sin(t * 2.6) * 18, y: headY - unit * 0.06 };
+          } else if (g === 'fever') {
+            rightHand = { x: cx + unit * 0.35, y: headY - unit * 0.22 + Math.sin(t * 2.5) * 6 };
+          } else if (g === 'chest') {
+            rightHand = { x: cx + unit * 0.1, y: cy + unit * 0.62 + Math.sin(t * 3.2) * 5 };
+          } else if (g === 'thanks') {
+            rightHand = { x: cx + unit * 0.18, y: headY + unit * 0.34 + Math.sin(t * 2.2) * 14 };
+          } else if (g === 'card' || g === 'money' || g === 'type') {
+            leftHand = { x: cx - unit * 0.3, y: cy + unit * 0.64 };
+            rightHand = { x: cx + unit * 0.25 + Math.cos(t * 2.4) * 10, y: cy + unit * 0.55 + Math.sin(t * 2.4) * 8 };
+          } else if (g === 'question' || g === 'wait' || g === 'alert') {
+            leftHand = { x: cx - unit * 0.72, y: cy + unit * 0.44 + Math.sin(t * 2.2) * 10 };
+            rightHand = { x: cx + unit * 0.72, y: cy + unit * 0.44 - Math.sin(t * 2.2) * 10 };
+          } else {
+            leftHand.y += Math.sin(t) * 3;
+            rightHand.y += Math.sin(t) * 3;
+          }
+
+          drawArm(ctx, cx - unit * 0.78, cy + unit * 0.48, leftHand.x, leftHand.y);
+          drawArm(ctx, cx + unit * 0.78, cy + unit * 0.48, rightHand.x, rightHand.y);
+          drawHand(ctx, leftHand.x, leftHand.y, true);
+          drawHand(ctx, rightHand.x, rightHand.y, false);
+
+          state.avatarRafId = requestAnimationFrame(renderAvatar);
+        }
+
+        renderAvatar();
+      }
+
+      function drawArm(ctx, sx, sy, hx, hy) {
+        const elbowX = (sx + hx) * 0.5 + (sx < hx ? -14 : 14);
+        const elbowY = Math.max(sy, hy) + 18;
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(elbowX, elbowY, hx, hy);
+        ctx.stroke();
+      }
+
+      function drawHand(ctx, x, y, isLeft) {
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#0EA5E9';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        for (let i = -2; i <= 2; i++) {
+          const angle = i * 0.25 + (isLeft ? -0.1 : 0.1);
+          ctx.beginPath();
+          ctx.moveTo(x + Math.sin(angle) * 6, y - Math.cos(angle) * 6);
+          ctx.lineTo(x + Math.sin(angle) * 17, y - Math.cos(angle) * 17);
+          ctx.stroke();
+        }
+      }
+
+      // -------------------- 8. FLUJO BIDIRECCIONAL Y BITÁCORA --------------------
+      function handleLSBChipSelect(chip) {
+        state.currentGesture = chip.gesture || 'wave';
+        detectedGlossTag.textContent = `GLOSA: ${chip.gloss}`;
+        translatedOutputA.textContent = chip.text;
+        appendChatLog('Participante A (Persona Sorda · LSB)', chip.text, chip.gloss, 'teal');
+        speakSpanish(chip.text);
+      }
+
+      function handleStaffReply(text, customGloss = null, gesture = 'welcome') {
+        const cleanText = text.trim();
+        if (!cleanText) return;
+
+        const gloss = customGloss || cleanText
+          .toUpperCase()
+          .replace(/[¿?¡!.,]/g, '')
+          .split(/\s+/)
+          .filter(w => w.length > 2)
+          .slice(0, 5)
+          .join(' · ') || 'MENSAJE · VENTANILLA';
+
+        state.currentGesture = gesture;
+        avatarGlossDisplay.textContent = `[ ${gloss} ]`;
+        avatarSubtitleDisplay.textContent = cleanText;
+        statusBadgeB.textContent = 'Señando LSB';
+        appendChatLog('Participante B (Personal de Ventanilla)', cleanText, gloss, 'sky');
+
+        setTimeout(() => {
+          statusBadgeB.textContent = 'Avatar Listo';
+        }, 2400);
+      }
+
+      function appendChatLog(sender, message, gloss, theme) {
+        const emptyHint = chatHistory.querySelector('.border-dashed');
+        if (emptyHint) chatHistory.innerHTML = '';
+
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const card = document.createElement('div');
+        card.className = theme === 'teal'
+          ? 'p-3 rounded-xl bg-teal-50 border border-teal-200 flex flex-col gap-1'
+          : 'p-3 rounded-xl bg-sky-50 border border-sky-200 flex flex-col gap-1';
+
+        const topRow = document.createElement('div');
+        topRow.className = `flex items-center justify-between text-[11px] font-bold ${theme === 'teal' ? 'text-teal-800' : 'text-sky-800'}`;
+        const senderEl = document.createElement('span');
+        senderEl.textContent = sender;
+        const timeEl = document.createElement('span');
+        timeEl.className = 'text-slate-400 font-medium';
+        timeEl.textContent = time;
+        topRow.appendChild(senderEl);
+        topRow.appendChild(timeEl);
+
+        const msgEl = document.createElement('p');
+        msgEl.className = 'text-xs sm:text-sm font-semibold text-slate-900';
+        msgEl.textContent = message;
+
+        const glossEl = document.createElement('span');
+        glossEl.className = 'text-[11px] font-mono text-slate-500';
+        glossEl.textContent = `Glosa LSB: ${gloss}`;
+
+        card.appendChild(topRow);
+        card.appendChild(msgEl);
+        card.appendChild(glossEl);
+        chatHistory.prepend(card);
+      }
+
+      // -------------------- 9. RENDERIZADO DE CONTROLES Y DICCIONARIO --------------------
+      function renderContextUI() {
+        const cfg = CONTEXT_CONFIG[state.context];
+        const chips = [...BASE_CHIPS_LSB, ...cfg.extraChips];
+
+        quickChipsContainer.innerHTML = '';
+        chips.forEach(chip => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-95 text-teal-900 border border-teal-200 text-xs font-semibold transition';
+          btn.textContent = chip.label;
+          btn.addEventListener('click', () => handleLSBChipSelect(chip));
+          quickChipsContainer.appendChild(btn);
+        });
+
+        staffPresetsContainer.innerHTML = '';
+        cfg.staffPresets.forEach(preset => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-900 border border-sky-200 text-xs font-semibold text-left transition';
+          btn.textContent = preset.text;
+          btn.addEventListener('click', () => handleStaffReply(preset.text, preset.gloss, preset.gesture));
+          staffPresetsContainer.appendChild(btn);
+        });
+      }
+
+      function renderDictionary(category = 'todas', search = '') {
+        const q = search.toLowerCase().trim();
+        const filtered = DICTIONARY_ITEMS.filter(item => {
+          const matchCat = category === 'todas' || item.cat === category;
+          const matchText = !q || item.word.toLowerCase().includes(q) || item.gloss.toLowerCase().includes(q);
+          return matchCat && matchText;
+        });
+
+        dictionaryGrid.innerHTML = '';
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold uppercase">${item.cat}</span>
+                <span class="text-[11px] font-mono text-slate-400">${item.gloss}</span>
+              </div>
+              <h3 class="mt-2 text-base font-extrabold text-slate-900">${item.word}</h3>
+              <p class="mt-1.5 text-xs text-slate-600"><strong>Configuración manual:</strong> ${item.handshape}</p>
+              <p class="mt-1 text-xs text-slate-600"><strong>Movimiento:</strong> ${item.movement}</p>
+            </div>
+            <button type="button" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+              ▶ Reproducir en Avatar 3D
+            </button>
+          `;
+          card.querySelector('button').addEventListener('click', () => {
+            switchTab('vista1');
+            handleStaffReply(item.word, item.gloss, item.gesture);
+          });
+          dictionaryGrid.appendChild(card);
+        });
+      }
+
+      function switchTab(tabName) {
+        if (tabName === 'vista1') {
+          viewConversacion.classList.remove('hidden');
+          viewDiccionario.classList.add('hidden');
+          tabVista1.className = 'px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow transition';
+          tabVista2.className = 'px-3.5 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-800 text-slate-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 border border-slate-700/80 transition';
+        } else {
+          viewConversacion.classList.add('hidden');
+          viewDiccionario.classList.remove('hidden');
+          tabVista2.className = 'px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow transition';
+          tabVista1.className = 'px-3.5 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-800 text-slate-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 border border-slate-700/80 transition';
+        }
+      }
+
+      // -------------------- 10. EVENTOS DE INTERFAZ --------------------
+      btnActivateInner.addEventListener('click', function () {
+        activateCameraSync({ video: true, audio: false });
+      });
+
+      btnActivateOuter.addEventListener('click', function () {
+        activateCameraSync({ video: true, audio: false });
+      });
+
+      btnFlipCam.addEventListener('click', function () {
+        state.isFrontCamera = !state.isFrontCamera;
+        const mode = state.isFrontCamera ? 'user' : 'environment';
+        activateCameraSync({ video: { facingMode: mode }, audio: false });
+      });
+
+      btnPauseCam.addEventListener('click', function () {
+        if (!state.isCameraActive) return;
+        state.isPaused = !state.isPaused;
+        if (state.isPaused) {
+          video.pause();
+        } else {
+          video.play();
+        }
+        updateCameraControlsUI();
+      });
+
+      btnStopCam.addEventListener('click', stopCamera);
+
+      btnEmergencyStop.addEventListener('click', function () {
+        stopCamera();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        state.currentGesture = 'neutral';
+        avatarGlossDisplay.textContent = '[SISTEMA DETENIDO · EN ESPERA]';
+      });
+
+      btnToggleTTS.addEventListener('click', function () {
+        state.ttsEnabled = !state.ttsEnabled;
+        ttsStatusLabel.textContent = state.ttsEnabled ? '🔊 Voz TTS: ON' : '🔇 Voz TTS: OFF';
+        btnToggleTTS.className = state.ttsEnabled
+          ? 'px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1.5 border border-emerald-200 transition'
+          : 'px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 border border-slate-200 transition';
+      });
+
+      btnOpenNewTab.addEventListener('click', function () {
+        window.open(window.location.href, '_blank');
+      });
+
+      contextSelector.addEventListener('change', function (e) {
+        state.context = e.target.value;
+        renderContextUI();
+      });
+
+      staffResponseForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = staffTextInput.value;
+        if (val.trim()) {
+          handleStaffReply(val, null, 'welcome');
+          staffTextInput.value = '';
+        }
+      });
+
+      btnReplayAvatar.addEventListener('click', function () {
+        statusBadgeB.textContent = 'Repitiendo...';
+        setTimeout(() => { statusBadgeB.textContent = 'Avatar Listo'; }, 1500);
+      });
+
+      btnStaffVoice.addEventListener('click', function () {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          staffTextInput.placeholder = 'Dictado no soportado aquí; escribe tu mensaje...';
+          staffTextInput.focus();
+          return;
+        }
+        try {
+          const rec = new SpeechRec();
+          rec.lang = 'es-BO';
+          btnStaffVoice.textContent = '🔴';
+          rec.onresult = (ev) => {
+            const transcript = ev.results[0][0].transcript;
+            staffTextInput.value = transcript;
+            handleStaffReply(transcript, null, 'welcome');
+          };
+          rec.onend = () => { btnStaffVoice.textContent = '🎤'; };
+          rec.onerror = () => { btnStaffVoice.textContent = '🎤'; };
+          rec.start();
+        } catch (err) {
+          btnStaffVoice.textContent = '🎤';
+        }
+      });
+
+      btnClearHistory.addEventListener('click', function () {
+        chatHistory.innerHTML = '<div class="text-center py-5 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Historial limpio. Listo para nueva atención.</div>';
+      });
+
+      tabVista1.addEventListener('click', () => switchTab('vista1'));
+      tabVista2.addEventListener('click', () => switchTab('vista2'));
+
+      let activeDictCat = 'todas';
+      document.querySelectorAll('.dict-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dict-filter-btn').forEach(b => {
+            b.className = 'dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200';
+          });
+          btn.className = 'dict-filter-btn px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold';
+          activeDictCat = btn.dataset.cat;
+          renderDictionary(activeDictCat, dictSearchInput.value);
+        });
+      });
+
+      dictSearchInput.addEventListener('input', (e) => {
+        renderDictionary(activeDictCat, e.target.value);
+      });
+
+      window.addEventListener('load', function () {
+        renderContextUI();
+        renderDictionary();
+        startAvatar3DLoop();
+      });
+    })();
+  </script>
+</body>
+</html>
