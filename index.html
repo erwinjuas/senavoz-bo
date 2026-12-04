@@ -1,998 +1,1970 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SEÑAVOZ BO - Plataforma LSB</title>
-  <!-- Tailwind CSS -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEÑAVOZ BO| Plataforma de Traducción Bidireccional LSB </title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuente Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+
+  <!-- MediaPipe Hands, Camera Utils & Drawing Utils CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              900: '#0F172A',
+              800: '#1E3A8A',
+              700: '#1D4ED8',
+              emerald: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
       color: #0F172A;
     }
-
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.2); }
-    }
-    .dot-pulse {
-      animation: pulse-dot 1.8s infinite ease-in-out;
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    /* Espejo natural para cámara frontal */
+    .mirror-view {
+      transform: scaleX(-1);
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    /* Transiciones suaves estilo Enterprise */
+    .smooth-transition {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Pulso activo para modo Live Auto */
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0); }
+    }
+    .live-badge-active {
+      animation: livePulse 2s infinite;
+    }
+
+    /* Scrollbar refinado */
+    .enterprise-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .enterprise-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .enterprise-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .enterprise-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- ==================== CABECERA OSCURA ==================== -->
-  <header class="bg-[#0B192C] text-white shadow-md border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3.5">
-      <!-- Fila Superior: Logo + Badge Edge AI Local -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-teal-950/90 border border-teal-500/40 flex flex-col items-center justify-center shadow-inner shrink-0">
-            <!-- Icono de mano en LSB -->
-            <svg class="w-6 h-6 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
-              <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
-              <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
-              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
-            </svg>
-            <div class="flex gap-0.5 mt-0.5">
-              <span class="w-1.5 h-0.5 bg-red-500 rounded-full"></span>
-              <span class="w-1.5 h-0.5 bg-yellow-400 rounded-full"></span>
-              <span class="w-1.5 h-0.5 bg-emerald-500 rounded-full"></span>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">SEÑAVOZ <span class="text-sky-400">BO</span></h1>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">LSB</span>
-            </div>
-            <p class="text-xs text-slate-300 leading-tight">Tecnología que conecta formas de comunicación</p>
+  <!-- ======================================================================= -->
+  <!-- HEADER SUPERIOR ENTERPRISE / MEDTECH                                    -->
+  <!-- ======================================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Marca Minimalista + Micro-acento Tricolor Boliviano -->
+      <div class="flex items-center gap-3">
+        <div class="relative w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="hand-metal" class="w-5 h-5 text-emerald-400"></i>
+          <!-- Micro-acento tricolor institucional boliviano -->
+          <div class="absolute -bottom-1 left-1.5 right-1.5 h-1 rounded-full overflow-hidden flex shadow-xs">
+            <span class="flex-1 bg-rose-600"></span>
+            <span class="flex-1 bg-amber-400"></span>
+            <span class="flex-1 bg-emerald-600"></span>
           </div>
         </div>
-
-        <!-- Badge Edge AI Local -->
-        <div class="px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 dot-pulse"></span>
-          <span>EDGE AI LOCAL · OFFLINE READY</span>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+              SEÑAVOZ <span class="text-blue-900">BO</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              100% Offline Edge AI
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Edge AI · Lengua de Señas Boliviana (Ley N° 1658)</p>
         </div>
       </div>
 
-      <!-- Fila Media: Selector de Contexto + Botón Detener Todo -->
-      <div class="mt-3 pt-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="relative flex-1 min-w-[205px] max-w-xs">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-teal-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-            </svg>
-          </div>
-          <select id="contextSelector" aria-label="Seleccionar contexto de atención" class="w-full appearance-none bg-slate-800/95 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl pl-9 pr-8 py-2 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
-            <option value="salud">Atención Médica (Triaje)</option>
-            <option value="banca">Banca y Finanzas</option>
-            <option value="tramites">Trámites Públicos</option>
+      <!-- Controles Centrales: Selector de Escenario & Telemetría Discreta -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Selector de Escenario -->
+        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+          <i data-lucide="building-2" class="w-4 h-4 text-blue-900"></i>
+          <label for="scenarioSelect" class="text-xs font-medium text-slate-500 hidden md:inline">Escenario:</label>
+          <select id="scenarioSelect" onchange="handleScenarioChange(this.value)" class="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer">
+            <option value="salud">Triaje Médico</option>
+            <option value="banca">Banca / ASFI</option>
+            <option value="tramites">Trámites / General</option>
           </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </div>
         </div>
 
-        <button id="btnEmergencyStop" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow flex items-center gap-1.5 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          <span>Detener Todo</span>
-        </button>
-      </div>
+        <!-- Telemetría Discreta -->
+        <div class="hidden xl:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          <span class="flex items-center gap-1">
+            <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <strong id="telemetryFps" class="font-mono text-slate-900">30</strong> FPS
+          </span>
+          <span class="text-slate-300">|</span>
+          <span class="flex items-center gap-1">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-blue-900"></i>
+            <strong id="telemetryLatency" class="font-mono text-slate-900">12</strong> ms
+          </span>
+          <span class="text-slate-300">|</span>
+          <span class="text-[11px] font-medium text-emerald-700">RAM Volátil</span>
+        </div>
 
-      <!-- Pestañas de Navegación -->
-      <nav class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
-        <button id="tabVista1" type="button" role="tab" aria-selected="true" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-          </svg>
-          <span>Conversación Bidireccional</span>
-        </button>
-        <button id="tabVista2" type="button" role="tab" aria-selected="false" class="px-3.5 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-800 text-slate-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 border border-slate-700/80 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-          </svg>
+        <!-- Botón Diccionario LSB (50 Glosas) -->
+        <button onclick="openDictionaryModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs smooth-transition cursor-pointer">
+          <i data-lucide="book-open" class="w-4 h-4 text-blue-900"></i>
           <span>Diccionario LSB</span>
+          <span class="px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-700 font-mono text-[10px]">50</span>
         </button>
-      </nav>
+
+        <!-- Botón Modo Ventanilla (Pantalla Completa) -->
+        <button onclick="toggleFullscreenMode()" id="btnFullscreen" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs smooth-transition cursor-pointer" title="Modo Quiosco Pantalla Completa">
+          <i data-lucide="maximize" class="w-4 h-4 text-slate-600"></i>
+          <span class="hidden sm:inline">Modo Ventanilla</span>
+        </button>
+
+        <!-- INTERRUPTOR MAESTRO: CONVERSACIÓN CONTINUA (LIVE AUTO) -->
+        <div class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-2xl bg-slate-900 text-white shadow-sm border border-slate-800">
+          <div class="flex flex-col">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-400 leading-none">Manos Libres</span>
+            <span class="text-xs font-bold leading-tight">Conversación Continua</span>
+          </div>
+          <button id="masterLiveSwitch" role="switch" aria-checked="false" onclick="toggleLiveAutoMode()" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none">
+            <span id="masterLiveKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner Discreto de Estado / Fallback Hardware -->
+    <div id="systemAlertBanner" class="hidden bg-amber-50 border-t border-amber-200 px-4 py-1.5">
+      <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2 text-xs text-amber-900">
+        <div class="flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span id="systemAlertText">Aviso del sistema</span>
+        </div>
+        <button onclick="hideAlertBanner()" class="text-amber-700 hover:text-amber-950 font-bold px-2">Cerrar</button>
+      </div>
     </div>
   </header>
 
-  <!-- ==================== BARRA INFORMATIVA ==================== -->
-  <section class="bg-slate-100 border-b border-slate-200 px-3 sm:px-5 py-2">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <p class="text-xs text-slate-700">
-        <strong class="font-bold text-slate-900">Captura Directa Local:</strong> Acceso directo a cámara mediante <code class="text-slate-800 bg-slate-200/70 px-1 rounded">getUserMedia</code> sin envío de video a servidores externos.
-      </p>
-      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-        WCAG AA · Privacidad Local
-      </span>
-    </div>
-  </section>
+  <!-- ======================================================================= -->
+  <!-- WORKSPACE SPLIT-SCREEN CONVERSACIONAL (3 COLUMNAS EN DESKTOP/TABLET)    -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 flex flex-col gap-4">
 
-  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
 
-    <!-- Aviso de estado / error en pantalla (sin alert/confirm) -->
-    <div id="statusBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm flex items-center justify-between gap-3">
-      <span id="statusBannerText"></span>
-      <button id="btnDismissBanner" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-200 text-amber-950 shrink-0">
-        Cerrar
-      </button>
-    </div>
-
-    <!-- ==================== VISTA 1: CONVERSACIÓN BIDIRECCIONAL ==================== -->
-    <div id="viewConversacion" class="space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-        <!-- TARJETA: TRADUCCIÓN AUTOMÁTICA LSB (CÁMARA) -->
-        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <!-- Encabezado de tarjeta -->
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0"></span>
-                  <h2 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 uppercase">
-                    TRADUCCIÓN AUTOMÁTICA LSB
-                  </h2>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Participante A (Persona Sorda) · Captura Directa y Superposición 2D
-                </p>
-              </div>
-              <span id="statusBadgeA" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200 shrink-0">
-                Reposo
-              </span>
-            </div>
-
-            <!-- Visor de Cámara Directa + Canvas Superpuesto -->
-            <div class="relative w-full h-[300px] sm:aspect-[4/3] sm:h-auto bg-[#0B1528] rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
-              <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
-              <canvas id="overlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-
-              <!-- Estado visual cuando la cámara aún no está encendida -->
-              <div id="cameraPlaceholder" class="absolute inset-0 bg-[#0B1528]/90 px-4 py-5 text-center flex flex-col items-center justify-center">
-                <div class="w-11 h-11 rounded-2xl bg-teal-950 border border-teal-500/40 flex items-center justify-center text-teal-400 mb-2.5 shadow">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                  </svg>
-                </div>
-                <h3 class="text-white font-bold text-sm sm:text-base">Cámara Local en Ventanilla</h3>
-                <p class="text-slate-300 text-xs mt-1 max-w-sm leading-relaxed">
-                  Pulsa Activar Cámara para iniciar el flujo de video local en el navegador.
-                </p>
-              </div>
-            </div>
-
-            <!-- Botonera de Control de Cámara y Voz TTS -->
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-              <button id="btnActivateCam" type="button" class="px-3.5 py-2 rounded-xl bg-[#0B192C] hover:bg-slate-800 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition">
-                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                </svg>
-                <span>Activar Cámara</span>
-              </button>
-
-              <button id="btnPauseCam" type="button" disabled class="px-3 py-2 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-60 enabled:hover:bg-slate-200 enabled:text-slate-700 text-xs font-bold flex items-center gap-1 border border-slate-200 transition">
-                <span>❚❚ Pausar</span>
-              </button>
-
-              <button id="btnStopCam" type="button" disabled class="px-3 py-2 rounded-xl bg-rose-50 text-rose-400 disabled:opacity-60 enabled:hover:bg-rose-100 enabled:text-rose-700 text-xs font-bold flex items-center gap-1 border border-rose-200 transition">
-                <span>■ Detener</span>
-              </button>
-
-              <button id="btnToggleTTS" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1.5 border border-emerald-200 transition">
-                <span id="ttsStatusLabel">🔊 Voz TTS: ON</span>
-              </button>
-            </div>
-
-            <!-- Resultado de Traducción Detectada -->
-            <div class="mt-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wider">
-                <span class="text-slate-500">TRADUCCIÓN DETECTADA (LSB → ESPAÑOL)</span>
-                <span id="detectedGlossTag" class="text-teal-600">GLOSA: EN ESPERA</span>
-              </div>
-              <p id="translatedOutputA" class="mt-1 text-sm sm:text-base font-extrabold text-slate-900 min-h-[24px]">
-                —
-              </p>
+      <!-- =================================================================== -->
+      <!-- COLUMNA IZQUIERDA (4 cols): VISIÓN ARTIFICIAL - USUARIO SORDO       -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col overflow-hidden">
+        <!-- Cabecera Columna -->
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Visión Artificial · Usuario Sordo</h2>
+              <p class="text-[11px] text-slate-500">Seña LSB → Texto y Voz Automática</p>
             </div>
           </div>
-
-          <!-- Chips Rápidos de Prueba LSB -->
-          <div class="mt-3.5 pt-3 border-t border-slate-100">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-600">Chips rápidos de prueba LSB:</span>
-              <span class="text-[11px] text-slate-400">Texto y voz en español</span>
-            </div>
-            <div id="quickChipsContainer" class="flex flex-wrap gap-1.5">
-              <!-- Generado por JS -->
-            </div>
-          </div>
-        </article>
-
-        <!-- TARJETA: RESPUESTA EN LENGUA DE SEÑAS (AVATAR 3D) -->
-        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <!-- Encabezado de tarjeta -->
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
-                  <h2 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 uppercase">
-                    RESPUESTA EN LENGUA DE SEÑAS
-                  </h2>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Participante B (Personal de Ventanilla) · Español → Avatar 3D LSB
-                </p>
-              </div>
-              <span id="statusBadgeB" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold border border-sky-200 shrink-0">
-                Avatar Listo
-              </span>
-            </div>
-
-            <!-- Visor de Avatar LSB en Canvas -->
-            <div class="relative w-full h-[300px] sm:aspect-[4/3] sm:h-auto bg-gradient-to-b from-slate-900 via-[#0F1E36] to-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
-              <canvas id="avatarCanvas" class="w-full h-full block"></canvas>
-
-              <!-- Subtítulos y Glosa LSB Activa -->
-              <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 block">Glosa LSB Activa</span>
-                  <p id="avatarGlossDisplay" class="text-xs sm:text-sm font-extrabold text-white truncate">
-                    [POSTURA NEUTRA · LISTO PARA SEÑAR]
-                  </p>
-                  <p id="avatarSubtitleDisplay" class="text-[11px] text-slate-300 truncate">
-                    Escribe o selecciona una frase de ventanilla
-                  </p>
-                </div>
-                <button id="btnReplayAvatar" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0 transition">
-                  ↻ Repetir
-                </button>
-              </div>
-            </div>
-
-            <!-- Campo de Texto para el Funcionario -->
-            <form id="staffResponseForm" class="mt-3 flex gap-2">
-              <input id="staffTextInput" type="text" placeholder="Escribe respuesta para traducir a señas LSB..." class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50 focus:bg-white transition">
-              <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow shrink-0 transition">
-                Señar
-              </button>
-            </form>
-          </div>
-
-          <!-- Respuestas Rápidas del Personal de Ventanilla -->
-          <div class="mt-3.5 pt-3 border-t border-slate-100">
-            <span class="text-xs font-bold text-slate-600 block mb-2">Respuestas rápidas del personal de ventanilla:</span>
-            <div id="staffPresetsContainer" class="flex flex-wrap gap-1.5">
-              <!-- Generado por JS -->
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <!-- BITÁCORA LOCAL DE CONVERSACIÓN -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-tight">Bitácora de Atención Bidireccional</h3>
-            <p class="text-[11px] sm:text-xs text-slate-500">Registro local de la sesión en ventanilla</p>
-          </div>
-          <button id="btnClearHistory" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition">
-            Limpiar Chat
+          <button id="btnManualCam" onclick="toggleCameraOnly()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 smooth-transition cursor-pointer">
+            <i data-lucide="camera" class="w-3.5 h-3.5 text-blue-900"></i>
+            <span id="btnManualCamLabel">Cámara</span>
           </button>
         </div>
 
-        <div id="chatHistory" class="space-y-2 max-h-56 overflow-y-auto pr-1">
-          <div class="text-center py-5 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            Sin mensajes aún. Activa la cámara, usa un chip rápido LSB o envía una respuesta con el Avatar 3D.
+        <!-- Visor Cámara HD + Canvas Landmarks + Anillo Estabilidad -->
+        <div class="p-3.5 flex-1 flex flex-col gap-3">
+          <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-xl overflow-hidden border border-slate-200 shadow-inner">
+            <video id="webcamVideo" class="hidden w-full h-full object-cover mirror-view" playsinline muted></video>
+            <canvas id="landmarkCanvas" class="w-full h-full object-cover mirror-view"></canvas>
+
+            <!-- Pantalla Inactiva Cámara -->
+            <div id="cameraStandbyOverlay" class="absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center text-center p-5">
+              <div class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mb-3 text-emerald-400">
+                <i data-lucide="scan-face" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-sm font-bold text-white mb-1">Reconocimiento Cinemático Edge AI</h3>
+              <p class="text-xs text-slate-400 max-w-xs mb-4 leading-relaxed">
+                Activa <strong>Conversación Continua</strong> arriba o inicia la cámara para detectar las 10 reglas geométricas LSB con captura automática de 0.8s.
+              </p>
+              <button onclick="toggleCameraOnly()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm smooth-transition cursor-pointer">
+                Activar Visor de Cámara
+              </button>
+            </div>
+
+            <!-- HUD Superior: Glosa Detectada + Anillo Circular de Estabilidad (0.8s) -->
+            <div id="visionHudTop" class="hidden absolute top-3 left-3 right-3 flex items-center justify-between gap-2 bg-slate-900/85 backdrop-blur-md text-white px-3 py-2 rounded-xl border border-white/10">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <!-- Anillo SVG Circular de Progreso 0.8s -->
+                <div class="relative w-9 h-9 shrink-0 flex items-center justify-center">
+                  <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3"></circle>
+                    <circle id="stabilityRingCircle" cx="18" cy="18" r="15" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
+                  </svg>
+                  <span id="stabilityPercentMini" class="absolute text-[9px] font-mono font-bold text-emerald-300">0%</span>
+                </div>
+                <div class="truncate">
+                  <span id="hudSubLabel" class="text-[10px] uppercase tracking-wider font-bold text-emerald-400 block">Buscando manos...</span>
+                  <span id="hudDetectedSign" class="text-sm font-extrabold tracking-tight block truncate">—</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span id="hudConfidenceBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-xs font-bold">--%</span>
+              </div>
+            </div>
+
+            <!-- Indicador de Pausa Automática (2.5s sin manos -> Envío y Lectura de Voz) -->
+            <div id="pauseAutoSendHud" class="hidden absolute bottom-3 left-3 right-3 bg-blue-950/90 backdrop-blur-md text-white px-3 py-2 rounded-xl border border-blue-400/30">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="font-semibold text-blue-200 flex items-center gap-1.5">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  Pausa detectada · Enviando y leyendo frase...
+                </span>
+                <span id="pauseCountdownText" class="font-mono font-bold text-emerald-400">2.5s</span>
+              </div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+                <div id="pauseProgressBar" class="h-full bg-emerald-400 transition-all duration-100" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Área Inferior: Frase en Construcción -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Frase en Construcción (LSB)</span>
+              <span id="builderStatusTag" class="text-[11px] font-semibold text-emerald-700">Lista</span>
+            </div>
+
+            <!-- Chips de Glosas Capturadas -->
+            <div id="activeGlosaChips" class="flex flex-wrap gap-1.5 min-h-[28px] items-center">
+              <span class="text-xs text-slate-400 italic">Haz una seña frente a la cámara o usa el simulador...</span>
+            </div>
+
+            <!-- Oración Natural Armada + Controles Manuales -->
+            <div class="bg-white rounded-lg p-2.5 border border-slate-200 flex items-center justify-between gap-2">
+              <p id="activeNaturalDraft" class="text-xs sm:text-sm font-bold text-slate-900 flex-1 leading-snug">
+                Esperando entrada en señas...
+              </p>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="clearActiveSignDraft()" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 smooth-transition" title="Limpiar borrador">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="commitSignDraftToChat(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow-2xs smooth-transition cursor-pointer" title="Enviar al chat y leer en voz alta">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  <span>Hablar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- COLUMNA CENTRAL (4 cols): HILO DE CONVERSACIÓN BIDIRECCIONAL        -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col overflow-hidden">
+        <!-- Cabecera Chat -->
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="messages-square" class="w-4 h-4 text-blue-900"></i>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Hilo de Conversación en Vivo</h2>
+              <p class="text-[11px] text-slate-500">Diálogo bidireccional auditado</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <!-- Botón Micrófono Manual -->
+            <button id="btnManualMic" onclick="toggleMicrophoneOnly()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 smooth-transition cursor-pointer" title="Activar dictado por voz">
+              <i data-lucide="mic" id="micIconEl" class="w-3.5 h-3.5 text-rose-600"></i>
+              <span id="btnManualMicLabel">Voz</span>
+            </button>
+            <button onclick="clearConversationThread()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 smooth-transition" title="Limpiar conversación">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Transcripción Parcial en Vivo (Voz del Funcionario) -->
+        <div id="liveSpeechInterimBar" class="hidden px-4 py-2 bg-blue-50 border-b border-blue-100 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-rose-600 animate-ping shrink-0"></span>
+            <p id="interimTranscriptText" class="text-xs font-medium text-blue-950 truncate italic">Escuchando voz del funcionario...</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase text-blue-700 shrink-0">En vivo</span>
+        </div>
+
+        <!-- Contenedor de Mensajes tipo Chat -->
+        <div id="chatThreadContainer" class="flex-1 p-4 overflow-y-auto enterprise-scroll space-y-3 min-h-[300px] max-h-[460px] bg-slate-50/40">
+          <!-- Mensaje de bienvenida del sistema -->
+          <div class="text-center my-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium border border-slate-200">
+              Sesión iniciada · Procesamiento 100% local sin almacenamiento de video
+            </span>
+          </div>
+        </div>
+
+        <!-- Input de Texto Rápido para el Funcionario / Médico -->
+        <div class="p-3 border-t border-slate-200 bg-white">
+          <form onsubmit="event.preventDefault(); handleOfficialTextSubmit();" class="flex items-center gap-2">
+            <input id="officialTextInput" type="text" placeholder="Escribe respuesta del funcionario/médico..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-900 focus:bg-white smooth-transition" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs smooth-transition cursor-pointer shrink-0">
+              <span>Enviar LSB</span>
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- COLUMNA DERECHA (4 cols): AVATAR 3D LSB - RESPUESTA VISUAL          -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col overflow-hidden">
+        <!-- Cabecera Avatar 3D -->
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-900"></span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Intérprete Avatar 3D · LSB</h2>
+              <p class="text-[11px] text-slate-500">Voz/Texto → Síntesis Cinemática 3D</p>
+            </div>
+          </div>
+
+          <!-- Selector de Velocidad -->
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-bold">
+            <button onclick="setAvatarSpeed(0.75)" id="spd075" class="px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 smooth-transition cursor-pointer">0.75x</button>
+            <button onclick="setAvatarSpeed(1.0)" id="spd100" class="px-2 py-1 rounded-md bg-white text-slate-900 shadow-2xs smooth-transition cursor-pointer">1.0x</button>
+            <button onclick="setAvatarSpeed(1.25)" id="spd125" class="px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 smooth-transition cursor-pointer">1.25x</button>
+          </div>
+        </div>
+
+        <!-- Canvas Three.js con Iluminación de Estudio -->
+        <div class="p-3.5 flex-1 flex flex-col gap-3">
+          <div class="relative w-full aspect-[4/3] bg-slate-100 rounded-xl overflow-hidden border border-slate-200">
+            <div id="avatarCanvasWrapper" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Badge Superior: Progreso de Secuencia (Seña X de Y) -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+              <span id="sequenceStepBadge" class="hidden px-2.5 py-1 rounded-lg bg-slate-900/85 backdrop-blur-xs text-white font-mono text-[11px] font-bold shadow-xs">
+                Seña 1 de 1
+              </span>
+              <button onclick="replayLastAvatarSequence()" class="pointer-events-auto ml-auto px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-slate-800 border border-slate-200 text-[11px] font-bold flex items-center gap-1 shadow-2xs smooth-transition cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3 h-3 text-blue-900"></i>
+                <span>Repetir</span>
+              </button>
+            </div>
+
+            <!-- Subtítulo Inferior con Glosa Actual en Grande y Barra de Progreso -->
+            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md rounded-xl p-2.5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Glosa LSB Activa</span>
+                <span class="text-[10px] text-slate-400">Arrastra para rotar 3D</span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span id="avatarActiveGlosaTitle" class="text-base font-extrabold text-slate-900 tracking-tight font-display">REPOSO / LISTO</span>
+                <span id="avatarActiveWordSub" class="text-xs font-semibold text-emerald-700 truncate">Esperando mensaje</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+                <div id="avatarSequenceBar" class="h-full bg-blue-900 transition-all duration-200 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Descripción Técnica de la Seña Ejecutada -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Parámetros Cinemáticos LSB</span>
+              <p id="avatarKinematicDescription" class="text-xs text-slate-700 leading-relaxed">
+                Avatar articulado listo. Habla por el micrófono, escribe en el chat o usa los chips del simulador inferior para visualizar la traducción en LSB.
+              </p>
+            </div>
+            <div id="avatarGlosaQueuePreview" class="flex flex-wrap gap-1 mt-2 pt-2 border-t border-slate-200/80">
+              <span class="text-[11px] text-slate-400">Cola de glosas: vacía</span>
+            </div>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- ==================== VISTA 2: DICCIONARIO LSB ==================== -->
-    <div id="viewDiccionario" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Diccionario Institucional de Lengua de Señas Boliviana (LSB)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Vocabulario de referencia para Salud, Banca y Trámites Públicos</p>
-          </div>
-          <input id="dictSearchInput" type="search" placeholder="Buscar seña (ej. fiebre, cuenta, certificado)..." class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+    <!-- ===================================================================== -->
+    <!-- BARRA INFERIOR DISCRETA: SIMULADOR CONVERSACIONAL RÁPIDO              -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-2xs">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="px-2 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold flex items-center gap-1">
+            <i data-lucide="zap" class="w-3 h-3 text-amber-400"></i>
+            Simulador Rápido
+          </span>
+          <span id="simulatorScenarioLabel" class="text-xs font-semibold text-slate-600">Triaje Médico:</span>
         </div>
 
-        <!-- Filtros por categoría -->
-        <div class="mt-3 flex flex-wrap gap-2">
-          <button type="button" data-cat="todas" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold">Todas</button>
-          <button type="button" data-cat="salud" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Salud</button>
-          <button type="button" data-cat="banca" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Banca</button>
-          <button type="button" data-cat="tramites" class="dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Trámites</button>
+        <!-- Chips Interactivos de Señas (Usuario Sordo) y Frases (Funcionario) -->
+        <div id="simulatorChipsContainer" class="flex flex-wrap items-center gap-1.5 flex-1">
+          <!-- Generados dinámicamente según escenario -->
         </div>
       </div>
-
-      <div id="dictionaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Generado por JS -->
-      </div>
-    </div>
+    </section>
 
   </main>
 
+  <!-- ======================================================================= -->
+  <!-- MODAL / PESTAÑA SECUNDARIA: DICCIONARIO LSB (50 GLOSAS CONVERSACIONALES) -->
+  <!-- ======================================================================= -->
+  <div id="dictionaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-extrabold text-slate-900">Diccionario Conversacional LSB (50 Glosas)</h2>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">Bolivia</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Explora las 6 categorías lingüísticas y ejecuta cualquier seña directamente en el Avatar 3D.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="dictionarySearchInput" type="text" oninput="renderDictionaryCards()" placeholder="Buscar glosa o palabra..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-900" />
+          </div>
+          <button onclick="closeDictionaryModal()" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 smooth-transition cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros por las 6 Categorías -->
+      <div id="dictionaryCategoryTabs" class="px-6 py-3 border-b border-slate-200 flex flex-wrap gap-1.5 bg-white">
+        <!-- Generados por JS -->
+      </div>
+
+      <!-- Grid de Tarjetas -->
+      <div id="dictionaryCardsGrid" class="p-6 overflow-y-auto enterprise-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 bg-slate-50/50 flex-1">
+        <!-- Generado por JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MOTOR LÓGICO: 50 SEÑAS LSB, LIVE AUTO-MODE, MEDIAPIPE Y AVATAR 3D       -->
+  <!-- ======================================================================= -->
   <script>
-    (function () {
-      'use strict';
+    // =========================================================================
+    // 1. REPERTORIO LINGÜÍSTICO COMPLETO DE 50 SEÑAS EN LSB (6 CATEGORÍAS)
+    // =========================================================================
+    const DICT_CATEGORIES = [
+      { id: 'cortesia', label: 'Cortesía y Conversación (13)' },
+      { id: 'pronombres', label: 'Pronombres y Personas (8)' },
+      { id: 'preguntas', label: 'Preguntas (7)' },
+      { id: 'salud', label: 'Salud y Triaje (10)' },
+      { id: 'banca', label: 'Banca y Trámites (8)' },
+      { id: 'tiempo', label: 'Tiempo (4)' }
+    ];
 
-      // -------------------- 1. DATOS DE CONTEXTO Y DICCIONARIO --------------------
-      const BASE_CHIPS_LSB = [
-        { label: '🌡️ Tengo fiebre', gloss: 'FIEBRE · TENER', text: 'Tengo fiebre desde hace unas horas.', gesture: 'fever' },
-        { label: '🫀 Me duele el pecho', gloss: 'PECHO · DOLOR', text: 'Me duele el pecho y siento presión.', gesture: 'chest' },
-        { label: '🏦 Quiero abrir una cuenta', gloss: 'CUENTA · ABRIR · QUERER', text: 'Quiero abrir una cuenta de ahorro.', gesture: 'card' },
-        { label: '📄 Necesito un certificado', gloss: 'CERTIFICADO · NECESITAR', text: 'Necesito tramitar un certificado oficial.', gesture: 'type' }
-      ];
+    const LSB_LEXICON_50 = [
+      // 1. CORTESÍA Y CONVERSACIÓN (13)
+      {
+        glosa: 'HOLA', palabra: 'Hola', natural: 'Hola', categoria: 'cortesia',
+        desc: 'Mano derecha abierta con palma al frente cerca de la sien, realizando un saludo lateral suave.',
+        pose: { rArmX: -1.45, rArmZ: -0.45, rForeX: -1.3, rWristZ: 0.1, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 1, lFingers: 0.4, wave: true, nod: true }
+      },
+      {
+        glosa: 'BUENOS_DIAS', palabra: 'Buenos días', natural: 'buenos días', categoria: 'cortesia',
+        desc: 'Yemas desde el mentón hacia adelante seguidas de elevación del brazo derecho simbolizando el amanecer.',
+        pose: { rArmX: -1.35, rArmZ: -0.3, rForeX: -1.15, rWristZ: 0, lArmX: -0.7, lArmZ: 0.1, lForeX: -1.2, lWristZ: 0, rFingers: 1, lFingers: 1, liftBoth: true, nod: true }
+      },
+      {
+        glosa: 'BUENAS_TARDES', palabra: 'Buenas tardes', natural: 'buenas tardes', categoria: 'cortesia',
+        desc: 'Mano derecha abierta descendiendo inclinada sobre el antebrazo izquierdo, indicando la caída de la tarde.',
+        pose: { rArmX: -0.95, rArmZ: -0.15, rForeX: -1.1, rWristZ: -0.2, lArmX: -0.75, lArmZ: 0.15, lForeX: -1.2, lWristZ: 0, rFingers: 1, lFingers: 1, forwardPush: true, nod: true }
+      },
+      {
+        glosa: 'GRACIAS', palabra: 'Gracias', natural: 'muchas gracias', categoria: 'cortesia',
+        desc: 'Punta de los dedos tocando el mentón y proyectándose hacia adelante en señal de gratitud.',
+        pose: { rArmX: -1.25, rArmZ: -0.08, rForeX: -1.45, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 1, lFingers: 0.4, forwardPush: true, nod: true }
+      },
+      {
+        glosa: 'POR_FAVOR', palabra: 'Por favor', natural: 'por favor', categoria: 'cortesia',
+        desc: 'Ambas palmas unidas verticalmente frente al pecho con leve inclinación de solicitud.',
+        pose: { rArmX: -0.95, rArmZ: 0.14, rForeX: -1.45, rWristZ: 0, lArmX: -0.95, lArmZ: -0.14, lForeX: -1.45, lWristZ: 0, rFingers: 1, lFingers: 1, nod: true }
+      },
+      {
+        glosa: 'PERDON', palabra: 'Perdón / Disculpe', natural: 'disculpe', categoria: 'cortesia',
+        desc: 'Puño cerrado con pulgar extendido frotando circularmente el centro del pecho.',
+        pose: { rArmX: -0.9, rArmZ: 0.16, rForeX: -1.55, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.1, lFingers: 0.4, pulseChest: true, nod: true }
+      },
+      {
+        glosa: 'SI', palabra: 'Sí', natural: 'sí', categoria: 'cortesia',
+        desc: 'Puño cerrado con pulgar arriba asintiendo verticalmente junto con movimiento afirmativo de cabeza.',
+        pose: { rArmX: -1.05, rArmZ: -0.2, rForeX: -1.2, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.1, lFingers: 0.4, nod: true }
+      },
+      {
+        glosa: 'NO', palabra: 'No', natural: 'no', categoria: 'cortesia',
+        desc: 'Dedos índice y medio cerrándose sobre el pulgar mientras la cabeza niega lateralmente.',
+        pose: { rArmX: -1.05, rArmZ: -0.28, rForeX: -1.15, rWristZ: 0.25, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.4, lFingers: 0.4, wave: true, shakeHead: true }
+      },
+      {
+        glosa: 'ENTIENDO', palabra: 'Entiendo', natural: 'entiendo', categoria: 'cortesia',
+        desc: 'Índice elevándose cerca de la sien derecha acompañado de asentimiento claro.',
+        pose: { rArmX: -1.5, rArmZ: -0.22, rForeX: -1.45, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.3, lFingers: 0.4, nod: true }
+      },
+      {
+        glosa: 'NO_ENTIENDO', palabra: 'No entiendo', natural: 'no entiendo', categoria: 'cortesia',
+        desc: 'Mano cerca de la frente girando hacia afuera con expresión interrogativa y negación cefálica.',
+        pose: { rArmX: -1.5, rArmZ: -0.35, rForeX: -1.35, rWristZ: 0.3, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.7, lFingers: 0.4, shakeHead: true }
+      },
+      {
+        glosa: 'REPETIR', palabra: 'Repetir / Otra vez', natural: 'por favor repita', categoria: 'cortesia',
+        desc: 'Mano derecha curva trazando un arco hacia la palma abierta izquierda para solicitar repetición.',
+        pose: { rArmX: -0.95, rArmZ: -0.05, rForeX: -1.25, rWristZ: 0, lArmX: -0.85, lArmZ: 0.15, lForeX: -1.15, lWristZ: 0, rFingers: 0.8, lFingers: 1, wave: true }
+      },
+      {
+        glosa: 'ESPERAR', palabra: 'Esperar', natural: 'espere un momento', categoria: 'cortesia',
+        desc: 'Ambas manos abiertas con palmas hacia arriba realizando un movimiento pausado frente al torso.',
+        pose: { rArmX: -0.85, rArmZ: -0.25, rForeX: -0.95, rWristZ: 0, lArmX: -0.85, lArmZ: 0.25, lForeX: -0.95, lWristZ: 0, rFingers: 1, lFingers: 1, liftBoth: true, nod: true }
+      },
+      {
+        glosa: 'AYUDA', palabra: 'Ayuda', natural: 'necesito ayuda', categoria: 'cortesia',
+        desc: 'Puño cerrado con pulgar arriba apoyado sobre la palma izquierda, elevándose ambos juntos.',
+        pose: { rArmX: -0.9, rArmZ: -0.05, rForeX: -1.25, rWristZ: 0, lArmX: -0.85, lArmZ: 0.15, lForeX: -1.15, lWristZ: 0, rFingers: 0.1, lFingers: 1, liftBoth: true, nod: true }
+      },
 
-      const CONTEXT_CONFIG = {
-        salud: {
-          extraChips: [
-            { label: '💊 Soy alérgico', gloss: 'MEDICINA · ALERGIA', text: 'Soy alérgico a ciertos medicamentos.', gesture: 'alert' }
-          ],
-          staffPresets: [
-            { text: 'Bienvenido a triaje, ¿qué síntomas tiene?', gloss: 'BIENVENIDO · TRIAJE · SÍNTOMAS QUÉ', gesture: 'welcome' },
-            { text: '¿Desde cuándo siente ese dolor?', gloss: 'DOLOR · CUÁNDO · SENTIR', gesture: 'question' },
-            { text: 'Por favor muéstreme su carnet de identidad.', gloss: 'CARNET · MOSTRAR · POR-FAVOR', gesture: 'card' },
-            { text: 'Tome asiento, el médico lo atenderá en breve.', gloss: 'SENTAR · MÉDICO · ESPERAR', gesture: 'wait' }
-          ]
-        },
-        banca: {
-          extraChips: [
-            { label: '💵 Retiro de dinero', gloss: 'DINERO · RETIRAR', text: 'Deseo hacer un retiro en ventanilla.', gesture: 'money' }
-          ],
-          staffPresets: [
-            { text: 'Buenos días, ¿qué operación desea realizar?', gloss: 'BUENOS-DÍAS · OPERACIÓN · QUÉ', gesture: 'welcome' },
-            { text: 'Por favor presente su carnet vigente.', gloss: 'CARNET · PRESENTAR · POR-FAVOR', gesture: 'card' },
-            { text: 'Ingrese su clave PIN en el teclado.', gloss: 'CLAVE-PIN · ESCRIBIR · TECLADO', gesture: 'type' },
-            { text: 'Su transacción fue completada con éxito.', gloss: 'OPERACIÓN · LISTO · BIEN', gesture: 'thanks' }
-          ]
-        },
-        tramites: {
-          extraChips: [
-            { label: '🎟️ Consultar turno', gloss: 'TURNO · DÓNDE', text: '¿Dónde debo esperar mi turno de atención?', gesture: 'wait' }
-          ],
-          staffPresets: [
-            { text: 'Bienvenido a atención al ciudadano.', gloss: 'BIENVENIDO · ATENCIÓN · CIUDADANO', gesture: 'welcome' },
-            { text: 'Por favor firme al pie del formulario.', gloss: 'FIRMAR · ABAJO · HOJA', gesture: 'type' },
-            { text: 'Debe presentar fotocopia de su carnet.', gloss: 'COPIA · CARNET · TRAER', gesture: 'card' },
-            { text: 'Trámite finalizado, muchas gracias.', gloss: 'TRÁMITE · LISTO · GRACIAS', gesture: 'thanks' }
-          ]
-        }
-      };
+      // 2. PRONOMBRES Y PERSONAS (8)
+      {
+        glosa: 'YO', palabra: 'Yo', natural: 'yo', categoria: 'pronombres',
+        desc: 'Dedo índice apuntando directamente al centro del propio pecho.',
+        pose: { rArmX: -0.85, rArmZ: 0.26, rForeX: -1.65, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.25, lFingers: 0.4, nod: true }
+      },
+      {
+        glosa: 'TU', palabra: 'Tú / Usted', natural: 'usted', categoria: 'pronombres',
+        desc: 'Dedo índice extendido señalando frontalmente al interlocutor.',
+        pose: { rArmX: -1.05, rArmZ: -0.05, rForeX: -0.55, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.25, lFingers: 0.4, forwardPush: true }
+      },
+      {
+        glosa: 'EL_ELLA', palabra: 'Él / Ella', natural: 'él/ella', categoria: 'pronombres',
+        desc: 'Dedo índice señalando hacia un costado lateral indicando tercera persona.',
+        pose: { rArmX: -0.95, rArmZ: -0.55, rForeX: -0.75, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.25, lFingers: 0.4 }
+      },
+      {
+        glosa: 'NOSOTROS', palabra: 'Nosotros', natural: 'nosotros', categoria: 'pronombres',
+        desc: 'Índice trazando un arco semicircular de hombro a hombro.',
+        pose: { rArmX: -0.9, rArmZ: -0.2, rForeX: -1.35, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.25, lFingers: 0.4, wave: true, nod: true }
+      },
+      {
+        glosa: 'DOCTOR', palabra: 'Doctor / Médico', natural: 'el doctor', categoria: 'pronombres',
+        desc: 'Dedos índice y medio derechos tomando el pulso sobre la muñeca izquierda.',
+        pose: { rArmX: -0.82, rArmZ: 0.05, rForeX: -1.3, rWristZ: 0, lArmX: -0.75, lArmZ: 0.15, lForeX: -1.1, lWristZ: 0, rFingers: 0.5, lFingers: 0.8, pulseChest: true, nod: true }
+      },
+      {
+        glosa: 'PACIENTE', palabra: 'Paciente', natural: 'el paciente', categoria: 'pronombres',
+        desc: 'Ambas manos abiertas descendiendo paralelamente a los costados del torso (clasificador de persona).',
+        pose: { rArmX: -0.75, rArmZ: -0.25, rForeX: -0.85, rWristZ: 0, lArmX: -0.75, lArmZ: 0.25, lForeX: -0.85, lWristZ: 0, rFingers: 1, lFingers: 1, liftBoth: true }
+      },
+      {
+        glosa: 'FAMILIA', palabra: 'Familia', natural: 'mi familia', categoria: 'pronombres',
+        desc: 'Ambas manos formando un círculo horizontal cerrado frente al pecho.',
+        pose: { rArmX: -0.9, rArmZ: -0.14, rForeX: -1.25, rWristZ: 0, lArmX: -0.9, lArmZ: 0.14, lForeX: -1.25, lWristZ: 0, rFingers: 0.6, lFingers: 0.6, nod: true }
+      },
+      {
+        glosa: 'INTERPRETE', palabra: 'Intérprete LSB', natural: 'un intérprete', categoria: 'pronombres',
+        desc: 'Ambas manos abiertas alternando rotación frente al pecho simbolizando mediación lingüística.',
+        pose: { rArmX: -0.95, rArmZ: -0.2, rForeX: -1.15, rWristZ: 0.2, lArmX: -0.95, lArmZ: 0.2, lForeX: -1.15, lWristZ: -0.2, rFingers: 1, lFingers: 1, wave: true }
+      },
 
-      const DICTIONARY_ITEMS = [
-        { word: 'Tengo fiebre', gloss: 'FIEBRE · TENER', cat: 'salud', handshape: 'Dorso de mano dominante orientado hacia la frente.', movement: 'Elevación suave hacia la frente.', gesture: 'fever' },
-        { word: 'Me duele el pecho', gloss: 'PECHO · DOLOR', cat: 'salud', handshape: 'Mano abierta apoyada sobre el centro del torso.', movement: 'Presión ligera con movimiento corto.', gesture: 'chest' },
-        { word: 'Alergia a medicamentos', gloss: 'MEDICINA · ALERGIA', cat: 'salud', handshape: 'Dedos semiflexionados cerca del antebrazo.', movement: 'Deslizamiento corto de aviso.', gesture: 'alert' },
-        { word: 'Quiero abrir una cuenta', gloss: 'CUENTA · ABRIR', cat: 'banca', handshape: 'Ambas palmas unidas por el borde lateral.', movement: 'Apertura simétrica hacia afuera.', gesture: 'card' },
-        { word: 'Retiro de dinero', gloss: 'DINERO · RETIRAR', cat: 'banca', handshape: 'Mano dominante en pinza sobre palma abierta.', movement: 'Extracción suave desde la palma.', gesture: 'money' },
-        { word: 'Consulta de saldo', gloss: 'SALDO · CONSULTAR', cat: 'banca', handshape: 'Índice dominante señalando palma abierta.', movement: 'Movimiento breve en espacio neutro.', gesture: 'question' },
-        { word: 'Necesito un certificado', gloss: 'CERTIFICADO · NECESITAR', cat: 'tramites', handshape: 'Pulgar e índice simulando sello sobre palma.', movement: 'Presión firme sobre la palma.', gesture: 'type' },
-        { word: 'Carnet de identidad', gloss: 'CARNET · IDENTIDAD', cat: 'tramites', handshape: 'Pulgar e índice de ambas manos en rectángulo.', movement: 'Presentación frontal a altura del pecho.', gesture: 'card' },
-        { word: 'Esperar turno', gloss: 'TURNO · ESPERAR', cat: 'tramites', handshape: 'Ambas manos abiertas con palmas hacia arriba.', movement: 'Oscilación alterna pausada.', gesture: 'wait' }
-      ];
+      // 3. PREGUNTAS (7)
+      {
+        glosa: 'QUE', palabra: '¿Qué?', natural: '¿qué?', categoria: 'preguntas',
+        desc: 'Ambas manos abiertas con palmas hacia arriba realizando un movimiento corto hacia los lados.',
+        pose: { rArmX: -0.85, rArmZ: -0.35, rForeX: -0.95, rWristZ: 0.2, lArmX: -0.85, lArmZ: 0.35, lForeX: -0.95, lWristZ: -0.2, rFingers: 1, lFingers: 1, wave: true }
+      },
+      {
+        glosa: 'DONDE', palabra: '¿Dónde?', natural: '¿dónde?', categoria: 'preguntas',
+        desc: 'Índice extendido hacia arriba con oscilación lateral corta y cejas fruncidas en pregunta.',
+        pose: { rArmX: -1.2, rArmZ: -0.28, rForeX: -1.15, rWristZ: 0.15, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.25, lFingers: 0.4, wave: true }
+      },
+      {
+        glosa: 'CUANDO', palabra: '¿Cuándo?', natural: '¿cuándo?', categoria: 'preguntas',
+        desc: 'Índice derecho trazando un círculo alrededor del índice izquierdo estático.',
+        pose: { rArmX: -0.95, rArmZ: -0.04, rForeX: -1.25, rWristZ: 0, lArmX: -0.9, lArmZ: 0.15, lForeX: -1.15, lWristZ: 0, rFingers: 0.25, lFingers: 0.25, wave: true }
+      },
+      {
+        glosa: 'COMO', palabra: '¿Cómo?', natural: '¿cómo?', categoria: 'preguntas',
+        desc: 'Ambas manos curvas frente al pecho girando simultáneamente hacia afuera.',
+        pose: { rArmX: -0.95, rArmZ: -0.22, rForeX: -1.1, rWristZ: 0.2, lArmX: -0.95, lArmZ: 0.22, lForeX: -1.1, lWristZ: -0.2, rFingers: 0.75, lFingers: 0.75, wave: true }
+      },
+      {
+        glosa: 'CUANTO', palabra: '¿Cuánto?', natural: '¿cuánto?', categoria: 'preguntas',
+        desc: 'Mano cerrada abriendo los dedos progresivamente hacia arriba contando cantidades.',
+        pose: { rArmX: -1.0, rArmZ: -0.22, rForeX: -1.1, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 1, lFingers: 0.4, liftBoth: true }
+      },
+      {
+        glosa: 'QUIEN', palabra: '¿Quién?', natural: '¿quién?', categoria: 'preguntas',
+        desc: 'Índice vertical oscilando suavemente cerca del mentón con expresión interrogativa.',
+        pose: { rArmX: -1.25, rArmZ: -0.12, rForeX: -1.45, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.25, lFingers: 0.4, wave: true }
+      },
+      {
+        glosa: 'POR_QUE', palabra: '¿Por qué?', natural: '¿por qué?', categoria: 'preguntas',
+        desc: 'Yemas tocando la frente y proyectándose hacia adelante abriendo los dedos en pregunta.',
+        pose: { rArmX: -1.55, rArmZ: -0.15, rForeX: -1.45, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.9, lFingers: 0.4, forwardPush: true }
+      },
 
-      // -------------------- 2. ESTADO GLOBAL --------------------
-      const state = {
-        context: 'salud',
-        stream: null,
-        isCameraActive: false,
-        isPaused: false,
-        ttsEnabled: true,
-        overlayRafId: null,
-        avatarRafId: null,
-        currentGesture: 'neutral'
-      };
+      // 4. SALUD Y TRIAJE MÉDICO (10)
+      {
+        glosa: 'DOLOR', palabra: 'Dolor', natural: 'tengo dolor', categoria: 'salud',
+        desc: 'Puños o índices enfrentados frente al pecho con movimiento alterno y gesto facial de dolor.',
+        pose: { rArmX: -0.95, rArmZ: -0.08, rForeX: -1.35, rWristZ: 0, lArmX: -0.95, lArmZ: 0.08, lForeX: -1.35, lWristZ: 0, rFingers: 0, lFingers: 0, pulseChest: true, shakeHead: true }
+      },
+      {
+        glosa: 'CABEZA', palabra: 'Cabeza', natural: 'de cabeza', categoria: 'salud',
+        desc: 'Punta de los dedos tocando la sien derecha y parte superior de la cabeza.',
+        pose: { rArmX: -1.65, rArmZ: -0.22, rForeX: -1.65, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.85, lFingers: 0.4, pulseChest: true }
+      },
+      {
+        glosa: 'ESTOMAGO', palabra: 'Estómago', natural: 'de estómago', categoria: 'salud',
+        desc: 'Palma abierta apoyada sobre la zona abdominal con leve movimiento circular.',
+        pose: { rArmX: -0.45, rArmZ: 0.22, rForeX: -1.45, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 1, lFingers: 0.4, pulseChest: true }
+      },
+      {
+        glosa: 'CORAZON', palabra: 'Corazón / Pecho', natural: 'en el corazón', categoria: 'salud',
+        desc: 'Mano derecha abierta apoyada sobre el lado izquierdo del pecho con pulsación rítmica.',
+        pose: { rArmX: -0.88, rArmZ: 0.32, rForeX: -1.6, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 1, lFingers: 0.4, pulseChest: true }
+      },
+      {
+        glosa: 'FIEBRE', palabra: 'Fiebre', natural: 'tengo fiebre', categoria: 'salud',
+        desc: 'Dorso de la mano tocando la frente para indicar temperatura corporal elevada.',
+        pose: { rArmX: -1.62, rArmZ: -0.05, rForeX: -1.6, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 1, lFingers: 0.4, shakeHead: true }
+      },
+      {
+        glosa: 'MEDICINA', palabra: 'Medicina / Pastilla', natural: 'medicina', categoria: 'salud',
+        desc: 'Dedo medio derecho frotando el centro de la palma izquierda simulando preparación médica.',
+        pose: { rArmX: -0.85, rArmZ: 0.05, rForeX: -1.3, rWristZ: 0, lArmX: -0.8, lArmZ: 0.15, lForeX: -1.15, lWristZ: 0, rFingers: 0.5, lFingers: 1, pulseChest: true, nod: true }
+      },
+      {
+        glosa: 'EMERGENCIA', palabra: 'Emergencia', natural: 'es una emergencia', categoria: 'salud',
+        desc: 'Ambas manos abiertas agitándose enérgicamente arriba frente al pecho en señal de alerta.',
+        pose: { rArmX: -1.35, rArmZ: -0.3, rForeX: -1.25, rWristZ: 0.2, lArmX: -1.35, lArmZ: 0.3, lForeX: -1.25, lWristZ: -0.2, rFingers: 1, lFingers: 1, wave: true }
+      },
+      {
+        glosa: 'HOSPITAL', palabra: 'Hospital', natural: 'en el hospital', categoria: 'salud',
+        desc: 'Dedos índice y medio dibujando una cruz en el brazo superior izquierdo.',
+        pose: { rArmX: -1.05, rArmZ: 0.35, rForeX: -1.45, rWristZ: 0, lArmX: -0.2, lArmZ: 0.15, lForeX: -0.3, lWristZ: 0, rFingers: 0.5, lFingers: 0.4, nod: true }
+      },
+      {
+        glosa: 'ALERGIA', palabra: 'Alergia', natural: 'tengo alergia', categoria: 'salud',
+        desc: 'Dedos tocando el antebrazo izquierdo y separándose rápidamente indicando reacción cutánea.',
+        pose: { rArmX: -0.85, rArmZ: 0.05, rForeX: -1.25, rWristZ: 0, lArmX: -0.75, lArmZ: 0.2, lForeX: -0.95, lWristZ: 0, rFingers: 0.7, lFingers: 1, wave: true }
+      },
+      {
+        glosa: 'MEJOR', palabra: 'Mejor / Alivio', natural: 'me siento mejor', categoria: 'salud',
+        desc: 'Mano abierta pasando del mentón hacia arriba cerrándose en pulgar arriba.',
+        pose: { rArmX: -1.15, rArmZ: -0.18, rForeX: -1.25, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.1, lFingers: 0.4, liftBoth: true, nod: true }
+      },
 
-      // -------------------- 3. REFERENCIAS DOM --------------------
-      const video = document.getElementById('webcam');
-      const overlay = document.getElementById('overlay');
-      const cameraPlaceholder = document.getElementById('cameraPlaceholder');
-      const statusBadgeA = document.getElementById('statusBadgeA');
+      // 5. BANCA Y TRÁMITES (8)
+      {
+        glosa: 'DINERO', palabra: 'Dinero', natural: 'dinero', categoria: 'banca',
+        desc: 'Yema del pulgar frotando repetidamente las yemas de índice y medio.',
+        pose: { rArmX: -0.9, rArmZ: -0.2, rForeX: -1.15, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.45, lFingers: 0.4, pulseChest: true }
+      },
+      {
+        glosa: 'CUENTA', palabra: 'Cuenta bancaria', natural: 'una cuenta', categoria: 'banca',
+        desc: 'Mano izquierda como soporte vertical y mano derecha realizando gesto de registro.',
+        pose: { rArmX: -0.9, rArmZ: 0.0, rForeX: -1.25, rWristZ: 0, lArmX: -0.85, lArmZ: 0.15, lForeX: -1.15, lWristZ: 0, rFingers: 0.8, lFingers: 1, forwardPush: true }
+      },
+      {
+        glosa: 'CARNET', palabra: 'Carnet de Identidad', natural: 'el carnet de identidad', categoria: 'banca',
+        desc: 'Ambas manos delimitando un rectángulo vertical frente al pecho como identificación oficial.',
+        pose: { rArmX: -1.05, rArmZ: -0.14, rForeX: -1.3, rWristZ: 0, lArmX: -1.05, lArmZ: 0.14, lForeX: -1.3, lWristZ: 0, rFingers: 0.5, lFingers: 0.5, forwardPush: true, nod: true }
+      },
+      {
+        glosa: 'FIRMA', palabra: 'Firma / Firmar', natural: 'firmar', categoria: 'banca',
+        desc: 'Mano dominante simulando el trazo de rúbrica sobre la palma abierta izquierda.',
+        pose: { rArmX: -0.85, rArmZ: 0.0, rForeX: -1.25, rWristZ: 0, lArmX: -0.8, lArmZ: 0.15, lForeX: -1.1, lWristZ: 0, rFingers: 0.3, lFingers: 1, wave: true, nod: true }
+      },
+      {
+        glosa: 'PAGAR', palabra: 'Pagar', natural: 'pagar', categoria: 'banca',
+        desc: 'Índice derecho tocando la palma izquierda y proyectándose hacia adelante.',
+        pose: { rArmX: -0.85, rArmZ: -0.02, rForeX: -1.15, rWristZ: 0, lArmX: -0.8, lArmZ: 0.15, lForeX: -1.1, lWristZ: 0, rFingers: 0.25, lFingers: 1, forwardPush: true }
+      },
+      {
+        glosa: 'CAJA', palabra: 'Caja / Ventanilla', natural: 'en caja', categoria: 'banca',
+        desc: 'Ambas manos delimitando el marco cuadrado de una ventanilla de atención.',
+        pose: { rArmX: -1.05, rArmZ: -0.22, rForeX: -1.2, rWristZ: 0, lArmX: -1.05, lArmZ: 0.22, lForeX: -1.2, lWristZ: 0, rFingers: 1, lFingers: 1, nod: true }
+      },
+      {
+        glosa: 'TRAMITE', palabra: 'Trámite', natural: 'un trámite', categoria: 'banca',
+        desc: 'Ambas manos alternando movimiento de avance escalonado frente al torso (gestión administrativa).',
+        pose: { rArmX: -0.9, rArmZ: -0.15, rForeX: -1.15, rWristZ: 0, lArmX: -0.9, lArmZ: 0.15, lForeX: -1.15, lWristZ: 0, rFingers: 0.85, lFingers: 0.85, forwardPush: true }
+      },
+      {
+        glosa: 'DOCUMENTO', palabra: 'Documento / Formulario', natural: 'el documento', categoria: 'banca',
+        desc: 'Palma derecha descendiendo sobre la palma izquierda indicando hoja impresa.',
+        pose: { rArmX: -0.88, rArmZ: 0.02, rForeX: -1.25, rWristZ: 0, lArmX: -0.82, lArmZ: 0.15, lForeX: -1.15, lWristZ: 0, rFingers: 1, lFingers: 1, nod: true }
+      },
 
-      const statusBanner = document.getElementById('statusBanner');
-      const statusBannerText = document.getElementById('statusBannerText');
-      const btnDismissBanner = document.getElementById('btnDismissBanner');
-
-      const btnActivateCam = document.getElementById('btnActivateCam');
-      const btnPauseCam = document.getElementById('btnPauseCam');
-      const btnStopCam = document.getElementById('btnStopCam');
-      const btnToggleTTS = document.getElementById('btnToggleTTS');
-      const ttsStatusLabel = document.getElementById('ttsStatusLabel');
-
-      const detectedGlossTag = document.getElementById('detectedGlossTag');
-      const translatedOutputA = document.getElementById('translatedOutputA');
-      const quickChipsContainer = document.getElementById('quickChipsContainer');
-
-      const avatarCanvas = document.getElementById('avatarCanvas');
-      const avatarGlossDisplay = document.getElementById('avatarGlossDisplay');
-      const avatarSubtitleDisplay = document.getElementById('avatarSubtitleDisplay');
-      const statusBadgeB = document.getElementById('statusBadgeB');
-      const staffResponseForm = document.getElementById('staffResponseForm');
-      const staffTextInput = document.getElementById('staffTextInput');
-      const btnReplayAvatar = document.getElementById('btnReplayAvatar');
-      const staffPresetsContainer = document.getElementById('staffPresetsContainer');
-
-      const chatHistory = document.getElementById('chatHistory');
-      const btnClearHistory = document.getElementById('btnClearHistory');
-      const contextSelector = document.getElementById('contextSelector');
-      const btnEmergencyStop = document.getElementById('btnEmergencyStop');
-
-      const tabVista1 = document.getElementById('tabVista1');
-      const tabVista2 = document.getElementById('tabVista2');
-      const viewConversacion = document.getElementById('viewConversacion');
-      const viewDiccionario = document.getElementById('viewDiccionario');
-      const dictSearchInput = document.getElementById('dictSearchInput');
-      const dictionaryGrid = document.getElementById('dictionaryGrid');
-
-      // -------------------- 4. AVISO EN PANTALLA --------------------
-      function showBanner(msg) {
-        statusBannerText.textContent = msg;
-        statusBanner.classList.remove('hidden');
+      // 6. TIEMPO (4)
+      {
+        glosa: 'HOY', palabra: 'Hoy', natural: 'hoy', categoria: 'tiempo',
+        desc: 'Ambas manos abiertas descendiendo verticalmente frente al cuerpo indicando el día presente.',
+        pose: { rArmX: -0.8, rArmZ: -0.2, rForeX: -1.0, rWristZ: 0, lArmX: -0.8, lArmZ: 0.2, lForeX: -1.0, lWristZ: 0, rFingers: 1, lFingers: 1, pulseChest: true, nod: true }
+      },
+      {
+        glosa: 'AHORA', palabra: 'Ahora', natural: 'ahora mismo', categoria: 'tiempo',
+        desc: 'Ambas manos en ángulo recto bajando con firmeza frente al torso.',
+        pose: { rArmX: -0.85, rArmZ: -0.22, rForeX: -1.1, rWristZ: 0, lArmX: -0.85, lArmZ: 0.22, lForeX: -1.1, lWristZ: 0, rFingers: 1, lFingers: 1, nod: true }
+      },
+      {
+        glosa: 'MANANA', palabra: 'Mañana', natural: 'mañana', categoria: 'tiempo',
+        desc: 'Pulgar apoyado cerca de la mejilla proyectándose hacia adelante.',
+        pose: { rArmX: -1.25, rArmZ: -0.15, rForeX: -1.35, rWristZ: 0, lArmX: -0.1, lArmZ: 0.12, lForeX: -0.2, lWristZ: 0, rFingers: 0.1, lFingers: 0.4, forwardPush: true }
+      },
+      {
+        glosa: 'URGENTE', palabra: 'Urgente', natural: 'urgente', categoria: 'tiempo',
+        desc: 'Movimiento rápido de ambas manos frente al pecho indicando prioridad inmediata.',
+        pose: { rArmX: -1.15, rArmZ: -0.25, rForeX: -1.3, rWristZ: 0.2, lArmX: -1.15, lArmZ: 0.25, lForeX: -1.3, lWristZ: -0.2, rFingers: 1, lFingers: 1, wave: true }
       }
+    ];
 
-      function hideBanner() {
-        statusBanner.classList.add('hidden');
+    // Chips del Simulador Rápido por Escenario (Señas de usuario sordo + Frases de funcionario)
+    const SIMULATOR_PRESETS = {
+      salud: {
+        label: 'Triaje Médico',
+        sordoSigns: ['HOLA', 'YO', 'DOLOR', 'CABEZA', 'FIEBRE', 'URGENTE'],
+        officialPhrases: [
+          'Hola buenos días, ¿dónde tiene dolor?',
+          'Por favor muestre su carnet y espere',
+          'El doctor le atenderá ahora mismo'
+        ]
+      },
+      banca: {
+        label: 'Banca / ASFI',
+        sordoSigns: ['HOLA', 'YO', 'DINERO', 'CUENTA', 'CARNET', 'AYUDA'],
+        officialPhrases: [
+          '¿Cuál es su número de carnet?',
+          'Por favor espere en caja un momento',
+          'Necesito su firma en este documento'
+        ]
+      },
+      tramites: {
+        label: 'Trámites / General',
+        sordoSigns: ['BUENOS_DIAS', 'POR_FAVOR', 'TRAMITE', 'DOCUMENTO', 'GRACIAS'],
+        officialPhrases: [
+          'Hola buenos días, ¿en qué puedo ayudarle?',
+          'Entiendo, vuelva mañana con su documento',
+          'Muchas gracias, hasta luego'
+        ]
       }
+    };
 
-      // -------------------- 5. CAPTURA DIRECTA DE CÁMARA (ESTILO V1) --------------------
-      function activateCamera() {
-        hideBanner();
+    // =========================================================================
+    // 2. ESTADO GLOBAL DEL SISTEMA EDGE AI
+    // =========================================================================
+    let currentScenario = 'salud';
+    let liveAutoMode = false;
+    let cameraActive = false;
+    let micActive = false;
 
+    // Variables de estabilidad de seña (0.8s) y pausa automática (2.5s)
+    const STABILITY_REQUIRED_MS = 800;
+    const COOLDOWN_MS = 1200;
+    const PAUSE_COMMIT_MS = 2500;
+
+    let candidateSign = null;
+    let candidateStartTime = 0;
+    let lastCapturedTime = 0;
+    let lastHandSeenTime = 0;
+    let activeDraftGlosas = [];
+
+    // MediaPipe & Voz
+    let mpHands = null;
+    let videoStream = null;
+    let speechRec = null;
+    let lastAvatarGlosas = [];
+    let avatarSpeed = 1.0;
+    let isAvatarPlaying = false;
+    let activeDictCat = 'todas';
+
+    // =========================================================================
+    // 3. INICIALIZACIÓN AL CARGAR
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      initThreeAvatar();
+      renderSimulatorBar();
+      renderDictionaryCategoryTabs();
+      renderDictionaryCards();
+      startFpsTelemetry();
+    });
+
+    function handleScenarioChange(val) {
+      currentScenario = val;
+      renderSimulatorBar();
+      showAlert(`Escenario cambiado a: ${SIMULATOR_PRESETS[val].label}`);
+    }
+
+    function showAlert(msg) {
+      const banner = document.getElementById('systemAlertBanner');
+      document.getElementById('systemAlertText').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(banner._t);
+      banner._t = setTimeout(() => banner.classList.add('hidden'), 5000);
+    }
+
+    function hideAlertBanner() {
+      document.getElementById('systemAlertBanner').classList.add('hidden');
+    }
+
+    function toggleFullscreenMode() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showAlert('Tu navegador restringió pantalla completa en este marco.');
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERRUPTOR MAESTRO: CONVERSACIÓN CONTINUA ("LIVE AUTO-MODE")
+    // =========================================================================
+    async function toggleLiveAutoMode() {
+      liveAutoMode = !liveAutoMode;
+      const switchBtn = document.getElementById('masterLiveSwitch');
+      const knob = document.getElementById('masterLiveKnob');
+
+      switchBtn.setAttribute('aria-checked', String(liveAutoMode));
+      if (liveAutoMode) {
+        switchBtn.classList.remove('bg-slate-700');
+        switchBtn.classList.add('bg-emerald-600', 'live-badge-active');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+
+        // Activar cámara y micrófono automáticamente en modo manos libres
+        await startCameraPipeline();
+        startSpeechPipeline();
+        showAlert('Modo Conversación Continua ACTIVO: Señaliza frente a la cámara o habla libremente.');
+      } else {
+        switchBtn.classList.add('bg-slate-700');
+        switchBtn.classList.remove('bg-emerald-600', 'live-badge-active');
+        knob.classList.add('translate-x-0');
+        knob.classList.remove('translate-x-5');
+
+        stopCameraPipeline();
+        stopSpeechPipeline();
+        document.getElementById('pauseAutoSendHud').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. CANAL SEÑA -> VOZ / TEXTO (MEDIAPIPE HANDS + 10 REGLAS GEOMÉTRICAS)
+    // =========================================================================
+    async function toggleCameraOnly() {
+      if (cameraActive) {
+        stopCameraPipeline();
+      } else {
+        await startCameraPipeline();
+      }
+    }
+
+    async function startCameraPipeline() {
+      if (cameraActive) return;
+      const btnLabel = document.getElementById('btnManualCamLabel');
+      btnLabel.textContent = 'Iniciando...';
+
+      try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showBanner('Este navegador no soporta getUserMedia en el contexto actual.');
-          return;
+          throw new Error('Dispositivo sin cámara.');
         }
 
-        if (state.stream) {
-          state.stream.getTracks().forEach(track => track.stop());
-          state.stream = null;
-        }
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
 
-        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
-          .then(function (stream) {
-            state.stream = stream;
-            video.srcObject = stream;
-            video.play().catch(function () {});
+        const video = document.getElementById('webcamVideo');
+        video.srcObject = videoStream;
+        await video.play();
 
-            state.isCameraActive = true;
-            state.isPaused = false;
-            cameraPlaceholder.classList.add('hidden');
-            updateCameraUI();
-            startOverlayLoop();
-          })
-          .catch(function (err) {
-            showBanner('No se pudo activar la cámara (' + (err.name || 'Error') + '): ' + (err.message || 'Verifica los permisos de cámara.'));
-          });
+        cameraActive = true;
+        lastHandSeenTime = performance.now();
+        document.getElementById('cameraStandbyOverlay').classList.add('hidden');
+        document.getElementById('visionHudTop').classList.remove('hidden');
+        btnLabel.textContent = 'Detener';
+
+        initMediaPipeEngine(video);
+      } catch (err) {
+        cameraActive = false;
+        btnLabel.textContent = 'Cámara';
+        showAlert('Cámara no disponible o sin permisos. Usa los chips del Simulador Rápido inferior para probar el flujo.');
+      }
+    }
+
+    function stopCameraPipeline() {
+      cameraActive = false;
+      if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+      }
+      document.getElementById('cameraStandbyOverlay').classList.remove('hidden');
+      document.getElementById('visionHudTop').classList.add('hidden');
+      document.getElementById('pauseAutoSendHud').classList.add('hidden');
+      document.getElementById('btnManualCamLabel').textContent = 'Cámara';
+      resetStabilityRing();
+    }
+
+    function initMediaPipeEngine(videoEl) {
+      const canvas = document.getElementById('landmarkCanvas');
+      const ctx = canvas.getContext('2d');
+
+      if (typeof Hands === 'undefined') {
+        showAlert('Librería MediaPipe en carga. Usa el Simulador Rápido inferior.');
+        return;
       }
 
-      function pauseOrResumeCamera() {
-        if (!state.isCameraActive) return;
-        state.isPaused = !state.isPaused;
-        if (state.isPaused) {
-          video.pause();
-        } else {
-          video.play().catch(function () {});
-        }
-        updateCameraUI();
-      }
+      if (!mpHands) {
+        mpHands = new Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
 
-      function stopCamera() {
-        if (state.stream) {
-          state.stream.getTracks().forEach(track => track.stop());
-          state.stream = null;
-        }
-        video.srcObject = null;
-        if (state.overlayRafId) {
-          cancelAnimationFrame(state.overlayRafId);
-          state.overlayRafId = null;
-        }
-        const ctx = overlay.getContext('2d');
-        ctx.clearRect(0, 0, overlay.width, overlay.height);
+        mpHands.setOptions({
+          maxNumHands: 2,
+          modelComplexity: 1,
+          minDetectionConfidence: 0.65,
+          minTrackingConfidence: 0.6
+        });
 
-        state.isCameraActive = false;
-        state.isPaused = false;
-        cameraPlaceholder.classList.remove('hidden');
-        updateCameraUI();
-      }
+        mpHands.onResults((results) => {
+          if (!cameraActive) return;
+          canvas.width = videoEl.videoWidth || 640;
+          canvas.height = videoEl.videoHeight || 480;
 
-      function updateCameraUI() {
-        if (!state.isCameraActive) {
-          statusBadgeA.textContent = 'Reposo';
-          statusBadgeA.className = 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200 shrink-0';
-          btnPauseCam.disabled = true;
-          btnStopCam.disabled = true;
-          btnPauseCam.innerHTML = '<span>❚❚ Pausar</span>';
-        } else {
-          btnPauseCam.disabled = false;
-          btnStopCam.disabled = false;
-          if (state.isPaused) {
-            statusBadgeA.textContent = 'Pausado';
-            statusBadgeA.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 shrink-0';
-            btnPauseCam.innerHTML = '<span>▶ Reanudar</span>';
+          ctx.save();
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+
+          const now = performance.now();
+          const hasHands = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
+
+          if (hasHands) {
+            lastHandSeenTime = now;
+            document.getElementById('pauseAutoSendHud').classList.add('hidden');
+
+            // Dibujar esqueleto cyan/esmeralda limpio sobre las manos detectadas
+            for (const lm of results.multiHandLandmarks) {
+              if (typeof drawConnectors !== 'undefined') {
+                drawConnectors(ctx, lm, HAND_CONNECTIONS, { color: '#06B6D4', lineWidth: 2.5 });
+              }
+              if (typeof drawLandmarks !== 'undefined') {
+                drawLandmarks(ctx, lm, { color: '#FFFFFF', fillColor: '#059669', lineWidth: 1.5, radius: 3.5 });
+              }
+            }
+
+            // Evaluar las 10 reglas geométricas LSB
+            const detection = evaluate10GeometricRules(results.multiHandLandmarks);
+            handleLiveGestureStability(detection, now);
           } else {
-            statusBadgeA.textContent = 'Cámara Activa';
-            statusBadgeA.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300 shrink-0';
-            btnPauseCam.innerHTML = '<span>❚❚ Pausar</span>';
+            // Sin manos en cuadro: verificar pausa automática de 2.5s si hay glosas en construcción
+            resetStabilityRing();
+            document.getElementById('hudSubLabel').textContent = 'Esperando manos...';
+            document.getElementById('hudDetectedSign').textContent = '—';
+            document.getElementById('hudConfidenceBadge').textContent = '--%';
+
+            if (activeDraftGlosas.length > 0) {
+              const elapsedPause = now - lastHandSeenTime;
+              const pauseHud = document.getElementById('pauseAutoSendHud');
+              pauseHud.classList.remove('hidden');
+
+              const pct = Math.min(100, (elapsedPause / PAUSE_COMMIT_MS) * 100);
+              const remSec = Math.max(0, ((PAUSE_COMMIT_MS - elapsedPause) / 1000)).toFixed(1);
+              document.getElementById('pauseProgressBar').style.width = `${pct}%`;
+              document.getElementById('pauseCountdownText').textContent = `${remSec}s`;
+
+              if (elapsedPause >= PAUSE_COMMIT_MS) {
+                pauseHud.classList.add('hidden');
+                commitSignDraftToChat(true);
+              }
+            }
           }
+
+          ctx.restore();
+        });
+      }
+
+      async function frameLoop() {
+        if (!cameraActive) return;
+        const t0 = performance.now();
+        if (videoEl.readyState >= 2) {
+          await mpHands.send({ image: videoEl });
+        }
+        const lat = Math.max(8, Math.round(performance.now() - t0));
+        document.getElementById('telemetryLatency').textContent = lat;
+        requestAnimationFrame(frameLoop);
+      }
+
+      requestAnimationFrame(frameLoop);
+    }
+
+    // 10 REGLAS GEOMÉTRICAS REALES EN MEDIAPIPE HANDS
+    function evaluate10GeometricRules(multiLandmarks) {
+      const lm = multiLandmarks[0];
+      const twoHands = multiLandmarks.length >= 2;
+
+      const indexUp = lm[8].y < lm[6].y;
+      const middleUp = lm[12].y < lm[10].y;
+      const ringUp = lm[16].y < lm[14].y;
+      const pinkyUp = lm[20].y < lm[18].y;
+      const thumbUp = lm[4].y < lm[3].y && lm[4].y < lm[6].y;
+
+      const openFingers = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+      const wristY = lm[0].y; // 0 = arriba, 1 = abajo
+      const pinchDist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
+
+      // Regla 7: Dos manos juntas o frente al pecho -> POR_FAVOR
+      if (twoHands) {
+        const lm2 = multiLandmarks[1];
+        const handsDist = Math.hypot(lm[9].x - lm2[9].x, lm[9].y - lm2[9].y);
+        if (handsDist < 0.24) {
+          return { glosa: 'POR_FAVOR', palabra: 'Por favor', conf: 96 };
         }
       }
 
-      // -------------------- 6. CANVAS 2D SUPERPUESTO SOBRE VIDEO --------------------
-      function startOverlayLoop() {
-        if (state.overlayRafId) cancelAnimationFrame(state.overlayRafId);
-        const ctx = overlay.getContext('2d');
-        let t = 0;
-
-        function renderOverlay() {
-          if (!state.isCameraActive) return;
-
-          const rect = overlay.getBoundingClientRect();
-          const w = Math.floor(rect.width) || 640;
-          const h = Math.floor(rect.height) || 360;
-          if (overlay.width !== w || overlay.height !== h) {
-            overlay.width = w;
-            overlay.height = h;
-          }
-
-          ctx.clearRect(0, 0, w, h);
-
-          if (!state.isPaused) {
-            t += 0.04;
-          }
-
-          // Guía de encuadre para señas LSB
-          const boxW = w * 0.56;
-          const boxH = h * 0.68;
-          const bx = (w - boxW) * 0.5;
-          const by = (h - boxH) * 0.5;
-
-          ctx.strokeStyle = 'rgba(20, 184, 166, 0.55)';
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([8, 6]);
-          ctx.strokeRect(bx, by, boxW, boxH);
-          ctx.setLineDash([]);
-
-          // Puntos de referencia guías en el área de captura
-          const cx = w * 0.5 + Math.sin(t) * (w * 0.025);
-          const cy = h * 0.55 + Math.cos(t * 1.2) * (h * 0.02);
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.8)';
-          ctx.beginPath();
-          ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          state.overlayRafId = requestAnimationFrame(renderOverlay);
-        }
-
-        renderOverlay();
+      // Regla 6: Signo OK (pulgar e índice en pinza, resto extendidos) -> ENTIENDO
+      if (pinchDist < 0.055 && middleUp && ringUp) {
+        return { glosa: 'ENTIENDO', palabra: 'Entiendo', conf: 95 };
       }
 
-      // -------------------- 7. VOZ TTS EN ESPAÑOL --------------------
-      function speakSpanish(text) {
-        if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'es-BO';
-          utter.rate = 1.02;
-          window.speechSynthesis.speak(utter);
-        } catch (e) {
-          // Ignorar errores de síntesis de voz en entornos restringidos
-        }
+      // Regla 8: Mano alta/arriba (muñeca en tercio superior del cuadro y palma abierta) -> AYUDA
+      if (openFingers >= 4 && wristY < 0.34) {
+        return { glosa: 'AYUDA', palabra: 'Ayuda', conf: 94 };
       }
 
-      // -------------------- 8. AVATAR LSB EN CANVAS --------------------
-      function startAvatarLoop() {
-        const ctx = avatarCanvas.getContext('2d');
-        let t = 0;
+      // Regla 10: Mano abierta en zona baja/estómago (muñeca en tercio inferior) -> ESTOMAGO
+      if (openFingers >= 4 && wristY > 0.72) {
+        return { glosa: 'ESTOMAGO', palabra: 'Estómago', conf: 93 };
+      }
 
-        function renderAvatar() {
-          const rect = avatarCanvas.getBoundingClientRect();
-          const w = Math.floor(rect.width) || 540;
-          const h = Math.floor(rect.height) || 300;
-          if (avatarCanvas.width !== w || avatarCanvas.height !== h) {
-            avatarCanvas.width = w;
-            avatarCanvas.height = h;
-          }
+      // Regla 1: Palma abierta en zona media -> HOLA
+      if (openFingers >= 4) {
+        return { glosa: 'HOLA', palabra: 'Hola', conf: 96 };
+      }
 
-          ctx.clearRect(0, 0, w, h);
-          t += 0.05;
+      // Regla 2: Pulgar arriba (puño + pulgar elevado) -> SI
+      if (openFingers === 0 && thumbUp) {
+        return { glosa: 'SI', palabra: 'Sí', conf: 97 };
+      }
 
-          const cx = w * 0.5;
-          const cy = h * 0.43;
-          const unit = Math.min(w, h) * 0.23;
+      // Regla 3: Puño cerrado -> DOLOR
+      if (openFingers === 0 && !thumbUp) {
+        return { glosa: 'DOLOR', palabra: 'Dolor', conf: 95 };
+      }
 
-          const glow = ctx.createRadialGradient(cx, cy, unit * 0.15, cx, cy, unit * 2.1);
-          glow.addColorStop(0, 'rgba(14, 165, 233, 0.25)');
-          glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
-          ctx.fillStyle = glow;
-          ctx.fillRect(0, 0, w, h);
+      // Regla 4: Índice arriba -> YO
+      if (indexUp && !middleUp && !ringUp && !pinkyUp) {
+        return { glosa: 'YO', palabra: 'Yo', conf: 96 };
+      }
 
-          // Torso
-          ctx.fillStyle = '#1E293B';
-          ctx.strokeStyle = '#38BDF8';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(cx - unit * 0.85, cy + unit * 0.34, unit * 1.7, unit * 1.32, 22);
-          ctx.fill();
-          ctx.stroke();
+      // Regla 5: Signo de Paz / V (Índice y medio extendidos) -> GRACIAS
+      if (indexUp && middleUp && !ringUp && !pinkyUp) {
+        return { glosa: 'GRACIAS', palabra: 'Gracias', conf: 94 };
+      }
 
-          // Cuello / Solapa
-          ctx.fillStyle = '#0EA5E9';
-          ctx.beginPath();
-          ctx.moveTo(cx - unit * 0.26, cy + unit * 0.34);
-          ctx.lineTo(cx, cy + unit * 0.8);
-          ctx.lineTo(cx + unit * 0.26, cy + unit * 0.34);
-          ctx.closePath();
-          ctx.fill();
+      // Regla 9: Índice y meñique extendidos (cuernos/lateral) -> NO
+      if (indexUp && pinkyUp && !middleUp && !ringUp) {
+        return { glosa: 'NO', palabra: 'No', conf: 93 };
+      }
 
-          // Cabeza
-          const headY = cy - unit * 0.28 + Math.sin(t * 0.8) * 2;
-          ctx.fillStyle = '#F8FAFC';
-          ctx.strokeStyle = '#38BDF8';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.arc(cx, headY, unit * 0.44, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+      return null;
+    }
 
-          // Ojos y sonrisa
-          ctx.fillStyle = '#0F172A';
-          ctx.beginPath();
-          ctx.arc(cx - unit * 0.16, headY - unit * 0.05, 3, 0, Math.PI * 2);
-          ctx.arc(cx + unit * 0.16, headY - unit * 0.05, 3, 0, Math.PI * 2);
-          ctx.fill();
+    function handleLiveGestureStability(detection, now) {
+      if (!detection) {
+        resetStabilityRing();
+        document.getElementById('hudSubLabel').textContent = 'Ajustando postura...';
+        document.getElementById('hudDetectedSign').textContent = '—';
+        document.getElementById('hudConfidenceBadge').textContent = '--%';
+        return;
+      }
 
-          ctx.strokeStyle = '#0284C7';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(cx, headY + unit * 0.08, unit * 0.14, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.stroke();
+      document.getElementById('hudDetectedSign').textContent = `${detection.glosa} (${detection.palabra})`;
+      document.getElementById('hudConfidenceBadge').textContent = `${detection.conf}%`;
 
-          // Posición de manos según gesto activo
-          let leftHand = { x: cx - unit * 0.9, y: cy + unit * 0.92 };
-          let rightHand = { x: cx + unit * 0.9, y: cy + unit * 0.92 };
-          const g = state.currentGesture;
+      // Verificar Cooldown tras captura reciente (1.2s)
+      if (now - lastCapturedTime < COOLDOWN_MS) {
+        document.getElementById('hudSubLabel').textContent = 'Capturado · Pausa 1.2s...';
+        resetStabilityRing();
+        return;
+      }
 
-          if (g === 'wave' || g === 'welcome') {
-            rightHand = { x: cx + unit * 0.9 + Math.sin(t * 2.6) * 18, y: headY - unit * 0.06 };
-          } else if (g === 'fever') {
-            rightHand = { x: cx + unit * 0.35, y: headY - unit * 0.22 + Math.sin(t * 2.5) * 6 };
-          } else if (g === 'chest') {
-            rightHand = { x: cx + unit * 0.1, y: cy + unit * 0.62 + Math.sin(t * 3.2) * 5 };
-          } else if (g === 'thanks') {
-            rightHand = { x: cx + unit * 0.18, y: headY + unit * 0.34 + Math.sin(t * 2.2) * 14 };
-          } else if (g === 'card' || g === 'money' || g === 'type') {
-            leftHand = { x: cx - unit * 0.3, y: cy + unit * 0.64 };
-            rightHand = { x: cx + unit * 0.25 + Math.cos(t * 2.4) * 10, y: cy + unit * 0.55 + Math.sin(t * 2.4) * 8 };
-          } else if (g === 'question' || g === 'wait' || g === 'alert') {
-            leftHand = { x: cx - unit * 0.72, y: cy + unit * 0.44 + Math.sin(t * 2.2) * 10 };
-            rightHand = { x: cx + unit * 0.72, y: cy + unit * 0.44 - Math.sin(t * 2.2) * 10 };
+      if (candidateSign !== detection.glosa) {
+        candidateSign = detection.glosa;
+        candidateStartTime = now;
+      }
+
+      const heldMs = now - candidateStartTime;
+      const progress = Math.min(1, heldMs / STABILITY_REQUIRED_MS);
+      updateStabilityRing(progress);
+      document.getElementById('hudSubLabel').textContent = 'Mantén estable (0.8s)...';
+
+      if (heldMs >= STABILITY_REQUIRED_MS) {
+        lastCapturedTime = now;
+        candidateSign = null;
+        resetStabilityRing();
+        addGlosaToSignDraft(detection.glosa);
+      }
+    }
+
+    function updateStabilityRing(progress) {
+      const circle = document.getElementById('stabilityRingCircle');
+      const pctEl = document.getElementById('stabilityPercentMini');
+      const circumference = 94.25;
+      circle.style.strokeDashoffset = circumference * (1 - progress);
+      pctEl.textContent = `${Math.round(progress * 100)}%`;
+    }
+
+    function resetStabilityRing() {
+      candidateSign = null;
+      updateStabilityRing(0);
+    }
+
+    // Constructor de Frase Activa (Usuario Sordo)
+    function addGlosaToSignDraft(glosa) {
+      if (activeDraftGlosas[activeDraftGlosas.length - 1] !== glosa) {
+        activeDraftGlosas.push(glosa);
+      }
+      renderSignDraftUI();
+    }
+
+    function removeDraftGlosaAt(idx) {
+      activeDraftGlosas.splice(idx, 1);
+      renderSignDraftUI();
+    }
+
+    function renderSignDraftUI() {
+      const chipsEl = document.getElementById('activeGlosaChips');
+      const draftTextEl = document.getElementById('activeNaturalDraft');
+      const statusTag = document.getElementById('builderStatusTag');
+
+      if (activeDraftGlosas.length === 0) {
+        chipsEl.innerHTML = '<span class="text-xs text-slate-400 italic">Haz una seña frente a la cámara o usa el simulador...</span>';
+        draftTextEl.textContent = 'Esperando entrada en señas...';
+        statusTag.textContent = 'Lista';
+        return;
+      }
+
+      statusTag.textContent = `${activeDraftGlosas.length} glosa(s)`;
+      chipsEl.innerHTML = activeDraftGlosas.map((g, i) => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 text-emerald-300 font-mono text-[11px] font-bold">
+          <span>${g}</span>
+          <button onclick="removeDraftGlosaAt(${i})" class="text-slate-400 hover:text-rose-400 font-sans">×</button>
+        </span>
+      `).join('');
+
+      draftTextEl.textContent = composeNaturalSpanish(activeDraftGlosas);
+    }
+
+    function composeNaturalSpanish(glosas) {
+      const words = glosas.map(g => {
+        const found = LSB_LEXICON_50.find(x => x.glosa === g);
+        return found ? found.natural : g.toLowerCase();
+      });
+      let text = words.join(' ');
+      text = text
+        .replace(/^hola buenos días/, 'Hola, buenos días,')
+        .replace(/^hola/, 'Hola,')
+        .replace(/yo tengo dolor de cabeza/, 'Yo tengo dolor de cabeza')
+        .replace(/yo tengo dolor de estómago/, 'Yo tengo dolor de estómago')
+        .replace(/yo necesito ayuda/, 'Yo necesito ayuda');
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function clearActiveSignDraft() {
+      activeDraftGlosas = [];
+      renderSignDraftUI();
+    }
+
+    function commitSignDraftToChat(speakAloud = true) {
+      if (activeDraftGlosas.length === 0) return;
+      const finalSentence = composeNaturalSpanish(activeDraftGlosas);
+      const glosasSnapshot = [...activeDraftGlosas];
+
+      appendChatBubble({
+        sender: 'deaf',
+        text: finalSentence,
+        glosas: glosasSnapshot
+      });
+
+      if (speakAloud) {
+        speakSpanish(finalSentence);
+      }
+
+      activeDraftGlosas = [];
+      renderSignDraftUI();
+    }
+
+    function speakSpanish(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'es-BO';
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 6. CANAL VOZ -> SEÑA 3D (SPEECH RECOGNITION CONTINUO + NORMALIZADOR NLP)
+    // =========================================================================
+    function toggleMicrophoneOnly() {
+      if (micActive) {
+        stopSpeechPipeline();
+      } else {
+        startSpeechPipeline();
+      }
+    }
+
+    function startSpeechPipeline() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showAlert('Reconocimiento de voz no disponible en este navegador. Usa el cuadro de texto del chat o los chips del simulador.');
+        return;
+      }
+
+      if (micActive && speechRec) return;
+
+      speechRec = new SpeechRecognition();
+      speechRec.lang = 'es-BO';
+      speechRec.continuous = true;
+      speechRec.interimResults = true;
+
+      const btnLabel = document.getElementById('btnManualMicLabel');
+      const interimBar = document.getElementById('liveSpeechInterimBar');
+      const interimText = document.getElementById('interimTranscriptText');
+
+      speechRec.onstart = () => {
+        micActive = true;
+        btnLabel.textContent = 'Escuchando';
+        interimBar.classList.remove('hidden');
+      };
+
+      speechRec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            interimBar.classList.add('hidden');
+            processOfficialSentenceToLSB(transcript.trim());
           } else {
-            leftHand.y += Math.sin(t) * 3;
-            rightHand.y += Math.sin(t) * 3;
+            interim += transcript;
           }
-
-          drawArm(ctx, cx - unit * 0.78, cy + unit * 0.48, leftHand.x, leftHand.y);
-          drawArm(ctx, cx + unit * 0.78, cy + unit * 0.48, rightHand.x, rightHand.y);
-          drawHand(ctx, leftHand.x, leftHand.y, true);
-          drawHand(ctx, rightHand.x, rightHand.y, false);
-
-          state.avatarRafId = requestAnimationFrame(renderAvatar);
         }
-
-        renderAvatar();
-      }
-
-      function drawArm(ctx, sx, sy, hx, hy) {
-        const elbowX = (sx + hx) * 0.5 + (sx < hx ? -14 : 14);
-        const elbowY = Math.max(sy, hy) + 18;
-        ctx.strokeStyle = '#38BDF8';
-        ctx.lineWidth = 8;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.quadraticCurveTo(elbowX, elbowY, hx, hy);
-        ctx.stroke();
-      }
-
-      function drawHand(ctx, x, y, isLeft) {
-        ctx.fillStyle = '#F8FAFC';
-        ctx.strokeStyle = '#0EA5E9';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(x, y, 10.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        for (let i = -2; i <= 2; i++) {
-          const angle = i * 0.25 + (isLeft ? -0.1 : 0.1);
-          ctx.beginPath();
-          ctx.moveTo(x + Math.sin(angle) * 6, y - Math.cos(angle) * 6);
-          ctx.lineTo(x + Math.sin(angle) * 17, y - Math.cos(angle) * 17);
-          ctx.stroke();
+        if (interim) {
+          interimBar.classList.remove('hidden');
+          interimText.textContent = `"${interim}..."`;
         }
-      }
+      };
 
-      // -------------------- 9. FLUJO BIDIRECCIONAL Y BITÁCORA --------------------
-      function handleLSBChipSelect(chip) {
-        state.currentGesture = chip.gesture || 'wave';
-        detectedGlossTag.textContent = 'GLOSA: ' + chip.gloss;
-        translatedOutputA.textContent = chip.text;
-        appendChatLog('Participante A (Persona Sorda · LSB)', chip.text, chip.gloss, 'teal');
-        speakSpanish(chip.text);
-      }
+      speechRec.onerror = (e) => {
+        if (e.error !== 'no-speech') {
+          micActive = false;
+          btnLabel.textContent = 'Voz';
+          interimBar.classList.add('hidden');
+          showAlert('Micrófono sin permisos o bloqueado. Puedes escribir directamente en el chat.');
+        }
+      };
 
-      function handleStaffReply(text, customGloss, gesture) {
-        const cleanText = text.trim();
-        if (!cleanText) return;
-
-        const gloss = customGloss || cleanText
-          .toUpperCase()
-          .replace(/[¿?¡!.,]/g, '')
-          .split(/\s+/)
-          .filter(function (w) { return w.length > 2; })
-          .slice(0, 5)
-          .join(' · ') || 'MENSAJE · VENTANILLA';
-
-        state.currentGesture = gesture || 'welcome';
-        avatarGlossDisplay.textContent = '[ ' + gloss + ' ]';
-        avatarSubtitleDisplay.textContent = cleanText;
-        statusBadgeB.textContent = 'Señando LSB';
-        appendChatLog('Participante B (Personal de Ventanilla)', cleanText, gloss, 'sky');
-
-        setTimeout(function () {
-          statusBadgeB.textContent = 'Avatar Listo';
-        }, 2200);
-      }
-
-      function appendChatLog(sender, message, gloss, theme) {
-        const emptyHint = chatHistory.querySelector('.border-dashed');
-        if (emptyHint) chatHistory.innerHTML = '';
-
-        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const card = document.createElement('div');
-        card.className = theme === 'teal'
-          ? 'p-3 rounded-xl bg-teal-50 border border-teal-200 flex flex-col gap-1'
-          : 'p-3 rounded-xl bg-sky-50 border border-sky-200 flex flex-col gap-1';
-
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between text-[11px] font-bold ' + (theme === 'teal' ? 'text-teal-800' : 'text-sky-800');
-
-        const senderEl = document.createElement('span');
-        senderEl.textContent = sender;
-
-        const timeEl = document.createElement('span');
-        timeEl.className = 'text-slate-400 font-medium';
-        timeEl.textContent = time;
-
-        topRow.appendChild(senderEl);
-        topRow.appendChild(timeEl);
-
-        const msgEl = document.createElement('p');
-        msgEl.className = 'text-xs sm:text-sm font-semibold text-slate-900';
-        msgEl.textContent = message;
-
-        const glossEl = document.createElement('span');
-        glossEl.className = 'text-[11px] font-mono text-slate-500';
-        glossEl.textContent = 'Glosa LSB: ' + gloss;
-
-        card.appendChild(topRow);
-        card.appendChild(msgEl);
-        card.appendChild(glossEl);
-        chatHistory.prepend(card);
-      }
-
-      // -------------------- 10. RENDERIZADO DE CONTEXTO Y DICCIONARIO --------------------
-      function renderContextUI() {
-        const cfg = CONTEXT_CONFIG[state.context];
-        const chips = BASE_CHIPS_LSB.concat(cfg.extraChips);
-
-        quickChipsContainer.innerHTML = '';
-        chips.forEach(function (chip) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-95 text-teal-900 border border-teal-200 text-xs font-semibold transition';
-          btn.textContent = chip.label;
-          btn.addEventListener('click', function () {
-            handleLSBChipSelect(chip);
-          });
-          quickChipsContainer.appendChild(btn);
-        });
-
-        staffPresetsContainer.innerHTML = '';
-        cfg.staffPresets.forEach(function (preset) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-900 border border-sky-200 text-xs font-semibold text-left transition';
-          btn.textContent = preset.text;
-          btn.addEventListener('click', function () {
-            handleStaffReply(preset.text, preset.gloss, preset.gesture);
-          });
-          staffPresetsContainer.appendChild(btn);
-        });
-      }
-
-      function renderDictionary(category, search) {
-        const cat = category || 'todas';
-        const q = (search || '').toLowerCase().trim();
-        const filtered = DICTIONARY_ITEMS.filter(function (item) {
-          const matchCat = cat === 'todas' || item.cat === cat;
-          const matchText = !q || item.word.toLowerCase().includes(q) || item.gloss.toLowerCase().includes(q);
-          return matchCat && matchText;
-        });
-
-        dictionaryGrid.innerHTML = '';
-        filtered.forEach(function (item) {
-          const card = document.createElement('div');
-          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3';
-
-          const topDiv = document.createElement('div');
-
-          const metaRow = document.createElement('div');
-          metaRow.className = 'flex items-center justify-between gap-2';
-
-          const catBadge = document.createElement('span');
-          catBadge.className = 'px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold uppercase';
-          catBadge.textContent = item.cat;
-
-          const glossSpan = document.createElement('span');
-          glossSpan.className = 'text-[11px] font-mono text-slate-400';
-          glossSpan.textContent = item.gloss;
-
-          metaRow.appendChild(catBadge);
-          metaRow.appendChild(glossSpan);
-
-          const titleEl = document.createElement('h3');
-          titleEl.className = 'mt-2 text-base font-extrabold text-slate-900';
-          titleEl.textContent = item.word;
-
-          const handEl = document.createElement('p');
-          handEl.className = 'mt-1.5 text-xs text-slate-600';
-          const handStrong = document.createElement('strong');
-          handStrong.textContent = 'Configuración manual: ';
-          handEl.appendChild(handStrong);
-          handEl.appendChild(document.createTextNode(item.handshape));
-
-          const moveEl = document.createElement('p');
-          moveEl.className = 'mt-1 text-xs text-slate-600';
-          const moveStrong = document.createElement('strong');
-          moveStrong.textContent = 'Movimiento: ';
-          moveEl.appendChild(moveStrong);
-          moveEl.appendChild(document.createTextNode(item.movement));
-
-          topDiv.appendChild(metaRow);
-          topDiv.appendChild(titleEl);
-          topDiv.appendChild(handEl);
-          topDiv.appendChild(moveEl);
-
-          const actionBtn = document.createElement('button');
-          actionBtn.type = 'button';
-          actionBtn.className = 'w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition';
-          actionBtn.textContent = '▶ Reproducir en Avatar LSB';
-          actionBtn.addEventListener('click', function () {
-            switchTab('vista1');
-            handleStaffReply(item.word, item.gloss, item.gesture);
-          });
-
-          card.appendChild(topDiv);
-          card.appendChild(actionBtn);
-          dictionaryGrid.appendChild(card);
-        });
-      }
-
-      function switchTab(tabName) {
-        if (tabName === 'vista1') {
-          viewConversacion.classList.remove('hidden');
-          viewDiccionario.classList.add('hidden');
-          tabVista1.className = 'px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow transition';
-          tabVista2.className = 'px-3.5 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-800 text-slate-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 border border-slate-700/80 transition';
+      speechRec.onend = () => {
+        if (liveAutoMode && micActive) {
+          try { speechRec.start(); } catch (_) {}
         } else {
-          viewConversacion.classList.add('hidden');
-          viewDiccionario.classList.remove('hidden');
-          tabVista2.className = 'px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow transition';
-          tabVista1.className = 'px-3.5 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-800 text-slate-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 border border-slate-700/80 transition';
+          micActive = false;
+          btnLabel.textContent = 'Voz';
+          interimBar.classList.add('hidden');
+        }
+      };
+
+      try {
+        speechRec.start();
+      } catch (_) {}
+    }
+
+    function stopSpeechPipeline() {
+      micActive = false;
+      if (speechRec) {
+        try { speechRec.stop(); } catch (_) {}
+      }
+      document.getElementById('btnManualMicLabel').textContent = 'Voz';
+      document.getElementById('liveSpeechInterimBar').classList.add('hidden');
+    }
+
+    function handleOfficialTextSubmit() {
+      const input = document.getElementById('officialTextInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processOfficialSentenceToLSB(text);
+    }
+
+    // Normalizador Gramatical NLP Español -> Glosas LSB (50 señas)
+    function normalizeTextToLSBGlosas(rawText) {
+      let clean = rawText
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[¿?¡!.,;:]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!clean) return ['HOLA'];
+
+      const multiRules = [
+        { re: /\bbuenos dias\b|\bbuen dia\b/g, glosa: 'BUENOS_DIAS' },
+        { re: /\bbuenas tardes\b|\bbuena tarde\b/g, glosa: 'BUENAS_TARDES' },
+        { re: /\bpor favor\b/g, glosa: 'POR_FAVOR' },
+        { re: /\bno entiendo\b|\bno comprendo\b/g, glosa: 'NO_ENTIENDO' },
+        { re: /\bpor que\b/g, glosa: 'POR_QUE' },
+        { re: /\bcarnet de identidad\b|\bcedula de identidad\b/g, glosa: 'CARNET' },
+        { re: /\bhasta luego\b|\bnos vemos\b/g, glosa: 'GRACIAS' }
+      ];
+
+      for (const r of multiRules) {
+        clean = clean.replace(r.re, ` ${r.glosa} `);
+      }
+
+      const stopWords = new Set([
+        'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del', 'al', 'a',
+        'en', 'por', 'para', 'con', 'sin', 'su', 'sus', 'mi', 'mis', 'tu', 'tus',
+        'le', 'les', 'me', 'te', 'se', 'nos', 'es', 'son', 'esta', 'este', 'cual',
+        'numero', 'aqui', 'ahi', 'muchas', 'muy', 'tengo', 'tiene', 'puedo', 'mismo', 'momento'
+      ]);
+
+      const wordMap = {
+        'hola': 'HOLA', 'gracias': 'GRACIAS', 'perdon': 'PERDON', 'disculpe': 'PERDON',
+        'si': 'SI', 'no': 'NO', 'entiendo': 'ENTIENDO', 'comprendo': 'ENTIENDO',
+        'repetir': 'REPETIR', 'repita': 'REPETIR', 'esperar': 'ESPERAR', 'espere': 'ESPERAR',
+        'ayuda': 'AYUDA', 'ayudarle': 'AYUDA', 'ayudar': 'AYUDA',
+        'yo': 'YO', 'tu': 'TU', 'usted': 'TU', 'el': 'EL_ELLA', 'ella': 'EL_ELLA',
+        'nosotros': 'NOSOTROS', 'doctor': 'DOCTOR', 'doctora': 'DOCTOR', 'medico': 'DOCTOR',
+        'paciente': 'PACIENTE', 'familia': 'FAMILIA', 'interprete': 'INTERPRETE',
+        'que': 'QUE', 'donde': 'DONDE', 'cuando': 'CUANDO', 'como': 'COMO',
+        'cuanto': 'CUANTO', 'quien': 'QUIEN',
+        'dolor': 'DOLOR', 'duele': 'DOLOR', 'cabeza': 'CABEZA', 'estomago': 'ESTOMAGO',
+        'barriga': 'ESTOMAGO', 'corazon': 'CORAZON', 'pecho': 'CORAZON',
+        'fiebre': 'FIEBRE', 'temperatura': 'FIEBRE', 'medicina': 'MEDICINA',
+        'medicamento': 'MEDICINA', 'pastilla': 'MEDICINA', 'emergencia': 'EMERGENCIA',
+        'hospital': 'HOSPITAL', 'clinica': 'HOSPITAL', 'alergia': 'ALERGIA', 'mejor': 'MEJOR',
+        'dinero': 'DINERO', 'plata': 'DINERO', 'cuenta': 'CUENTA', 'carnet': 'CARNET',
+        'cedula': 'CARNET', 'ci': 'CARNET', 'muestre': 'CARNET', 'firma': 'FIRMA',
+        'firmar': 'FIRMA', 'firme': 'FIRMA', 'pagar': 'PAGAR', 'caja': 'CAJA',
+        'ventanilla': 'CAJA', 'tramite': 'TRAMITE', 'documento': 'DOCUMENTO',
+        'hoy': 'HOY', 'ahora': 'AHORA', 'atendera': 'AHORA', 'manana': 'MANANA',
+        'vuelva': 'MANANA', 'urgente': 'URGENTE'
+      };
+
+      const glosas = [];
+      const interrogatives = [];
+
+      for (const token of clean.split(/\s+/)) {
+        if (!token) continue;
+        if (LSB_LEXICON_50.some(item => item.glosa === token)) {
+          if (token === 'POR_QUE') interrogatives.push(token);
+          else if (!glosas.includes(token)) glosas.push(token);
+          continue;
+        }
+        if (stopWords.has(token)) continue;
+        const mapped = wordMap[token];
+        if (mapped) {
+          if (['QUE', 'DONDE', 'CUANDO', 'COMO', 'CUANTO', 'QUIEN'].includes(mapped)) {
+            if (!interrogatives.includes(mapped)) interrogatives.push(mapped);
+          } else if (!glosas.includes(mapped)) {
+            glosas.push(mapped);
+          }
         }
       }
 
-      // -------------------- 11. EVENTOS --------------------
-      btnActivateCam.addEventListener('click', activateCamera);
-      btnPauseCam.addEventListener('click', pauseOrResumeCamera);
-      btnStopCam.addEventListener('click', stopCamera);
-      btnDismissBanner.addEventListener('click', hideBanner);
+      const finalSeq = [...glosas, ...interrogatives];
+      return finalSeq.length > 0 ? finalSeq : ['HOLA'];
+    }
 
-      btnEmergencyStop.addEventListener('click', function () {
-        stopCamera();
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
+    function processOfficialSentenceToLSB(sentence) {
+      const glosas = normalizeTextToLSBGlosas(sentence);
+      appendChatBubble({
+        sender: 'official',
+        text: sentence,
+        glosas
+      });
+      executeAvatarSequence(glosas);
+    }
+
+    // =========================================================================
+    // 7. HILO DE CONVERSACIÓN BIDIRECCIONAL (BURBUJAS DE CHAT)
+    // =========================================================================
+    function appendChatBubble({ sender, text, glosas }) {
+      const container = document.getElementById('chatThreadContainer');
+      const timeStr = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+      const bubble = document.createElement('div');
+
+      if (sender === 'deaf') {
+        // Izquierda: Persona Sorda (Borde esmeralda/azul suave)
+        bubble.className = 'flex flex-col items-start max-w-[88%]';
+        const safeText = text.replace(/'/g, "\\'");
+        bubble.innerHTML = `
+          <div class="flex items-center gap-1.5 mb-1 px-1">
+            <span class="text-[11px] font-bold text-emerald-700">Usuario Sordo (LSB)</span>
+            <span class="text-[10px] text-slate-400 font-mono">${timeStr}</span>
+          </div>
+          <div class="bg-white border-2 border-emerald-500/30 rounded-2xl rounded-tl-xs p-3 shadow-2xs w-full">
+            <div class="flex flex-wrap gap-1 mb-1.5">
+              ${glosas.map(g => `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[10px] font-bold">${g}</span>`).join('')}
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm font-bold text-slate-900">${text}</p>
+              <button onclick="speakSpanish('${safeText}')" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 shrink-0 smooth-transition" title="Repetir audio">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // Derecha: Funcionario / Médico (Fondo azul institucional #0F172A texto blanco)
+        bubble.className = 'flex flex-col items-end ml-auto max-w-[88%]';
+        const glosaJson = JSON.stringify(glosas).replace(/"/g, '&quot;');
+        bubble.innerHTML = `
+          <div class="flex items-center gap-1.5 mb-1 px-1">
+            <span class="text-[10px] text-slate-400 font-mono">${timeStr}</span>
+            <span class="text-[11px] font-bold text-blue-900">Funcionario / Médico</span>
+          </div>
+          <div class="bg-slate-900 text-white rounded-2xl rounded-tr-xs p-3 shadow-sm w-full">
+            <p class="text-xs sm:text-sm font-medium leading-snug mb-2">${text}</p>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+              <div class="flex flex-wrap gap-1">
+                ${glosas.map(g => `<span class="px-1.5 py-0.5 rounded bg-blue-900/60 text-emerald-300 font-mono text-[10px] font-bold">${g}</span>`).join('')}
+              </div>
+              <button onclick='executeAvatarSequence(${glosaJson})' class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold flex items-center gap-1 shrink-0 smooth-transition">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>Avatar 3D</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      container.appendChild(bubble);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearConversationThread() {
+      const container = document.getElementById('chatThreadContainer');
+      container.innerHTML = `
+        <div class="text-center my-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium border border-slate-200">
+            Conversación reiniciada · Edge AI activo
+          </span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. AVATAR 3D HUMANOIDE ESTILIZADO (THREE.JS CON ILUMINACIÓN DE ESTUDIO)
+    // =========================================================================
+    let scene, camera, renderer, avatarRoot;
+    let rShoulder, rElbow, rWrist, lShoulder, lElbow, lWrist, headPivot;
+    let rFingersGroup = [], lFingersGroup = [];
+    let currentTargetPose = {
+      rArmX: -0.12, rArmZ: -0.14, rForeX: -0.22, rWristZ: 0,
+      lArmX: -0.12, lArmZ: 0.14, lForeX: -0.22, lWristZ: 0,
+      rFingers: 0.3, lFingers: 0.3
+    };
+    let activeMotionBehavior = {};
+    let isDragging = false;
+    let prevPointerX = 0;
+
+    function initThreeAvatar() {
+      const wrapper = document.getElementById('avatarCanvasWrapper');
+      if (!wrapper || typeof THREE === 'undefined') return;
+
+      const w = wrapper.clientWidth || 440;
+      const h = wrapper.clientHeight || 330;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xF1F5F9);
+
+      camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+      camera.position.set(0, 1.38, 3.25);
+      camera.lookAt(0, 1.18, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      wrapper.innerHTML = '';
+      wrapper.appendChild(renderer.domElement);
+
+      // Iluminación de estudio (Key, Fill y Rim Light)
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.85);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      keyLight.position.set(2.5, 4.2, 3.5);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.45);
+      fillLight.position.set(-3, 2, 2.5);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0x10b981, 0.35);
+      rimLight.position.set(0, 3, -3);
+      scene.add(rimLight);
+
+      // Materiales MedTech limpios
+      const coatMat = new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.45, metalness: 0.08 });
+      const collarMat = new THREE.MeshStandardMaterial({ color: 0x1E3A8A, roughness: 0.4 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xE8B88A, roughness: 0.52 });
+      const jointAccentMat = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.35 });
+      const darkEyeMat = new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.3 });
+
+      avatarRoot = new THREE.Group();
+      scene.add(avatarRoot);
+
+      // Torso estilizado institucional
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.29, 0.94, 28), coatMat);
+      torso.position.y = 0.85;
+      avatarRoot.add(torso);
+
+      const chestBadge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.02), jointAccentMat);
+      chestBadge.position.set(-0.16, 1.12, 0.31);
+      avatarRoot.add(chestBadge);
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 12, 24), collarMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 1.32;
+      avatarRoot.add(collar);
+
+      // Cuello y Cabeza con expresión
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.16, 20), skinMat);
+      neck.position.y = 1.4;
+      avatarRoot.add(neck);
+
+      headPivot = new THREE.Group();
+      headPivot.position.set(0, 1.66, 0);
+      avatarRoot.add(headPivot);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 28, 28), skinMat);
+      headPivot.add(head);
+
+      const eyeGeo = new THREE.SphereGeometry(0.025, 12, 12);
+      const eyeL = new THREE.Mesh(eyeGeo, darkEyeMat);
+      eyeL.position.set(-0.075, 0.03, 0.205);
+      const eyeR = new THREE.Mesh(eyeGeo, darkEyeMat);
+      eyeR.position.set(0.075, 0.03, 0.205);
+      headPivot.add(eyeL, eyeR);
+
+      function buildArticulatedLimb(isRight) {
+        const sign = isRight ? -1 : 1;
+        const shoulder = new THREE.Group();
+        shoulder.position.set(sign * 0.43, 1.24, 0);
+
+        const sJoint = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), collarMat);
+        shoulder.add(sJoint);
+
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.42, 16), coatMat);
+        upperArm.position.y = -0.21;
+        shoulder.add(upperArm);
+
+        const elbow = new THREE.Group();
+        elbow.position.set(0, -0.42, 0);
+        shoulder.add(elbow);
+
+        const eJoint = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), jointAccentMat);
+        elbow.add(eJoint);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.4, 16), skinMat);
+        forearm.position.y = -0.2;
+        elbow.add(forearm);
+
+        const wrist = new THREE.Group();
+        wrist.position.set(0, -0.42, 0);
+        elbow.add(wrist);
+
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.125, 0.036), skinMat);
+        wrist.add(palm);
+
+        const fingers = [];
+        for (let i = -1.5; i <= 1.5; i += 1) {
+          const fPivot = new THREE.Group();
+          fPivot.position.set(i * 0.024, -0.062, 0);
+          const fMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.009, 0.085, 8), skinMat);
+          fMesh.position.y = -0.042;
+          fPivot.add(fMesh);
+          wrist.add(fPivot);
+          fingers.push(fPivot);
         }
-        state.currentGesture = 'neutral';
-        avatarGlossDisplay.textContent = '[SISTEMA DETENIDO · EN ESPERA]';
+
+        return { shoulder, elbow, wrist, fingers };
+      }
+
+      const rightLimb = buildArticulatedLimb(true);
+      rShoulder = rightLimb.shoulder;
+      rElbow = rightLimb.elbow;
+      rWrist = rightLimb.wrist;
+      rFingersGroup = rightLimb.fingers;
+      avatarRoot.add(rShoulder);
+
+      const leftLimb = buildArticulatedLimb(false);
+      lShoulder = leftLimb.shoulder;
+      lElbow = leftLimb.elbow;
+      lWrist = leftLimb.wrist;
+      lFingersGroup = leftLimb.fingers;
+      avatarRoot.add(lShoulder);
+
+      // Interacción mouse / touch para rotar avatar
+      const domEl = renderer.domElement;
+      domEl.addEventListener('mousedown', (e) => { isDragging = true; prevPointerX = e.clientX; });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging || !avatarRoot) return;
+        avatarRoot.rotation.y += (e.clientX - prevPointerX) * 0.01;
+        prevPointerX = e.clientX;
       });
 
-      btnToggleTTS.addEventListener('click', function () {
-        state.ttsEnabled = !state.ttsEnabled;
-        ttsStatusLabel.textContent = state.ttsEnabled ? '🔊 Voz TTS: ON' : '🔇 Voz TTS: OFF';
-        btnToggleTTS.className = state.ttsEnabled
-          ? 'px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1.5 border border-emerald-200 transition'
-          : 'px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 border border-slate-200 transition';
+      domEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) { isDragging = true; prevPointerX = e.touches[0].clientX; }
+      }, { passive: true });
+      domEl.addEventListener('touchend', () => { isDragging = false; });
+      domEl.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1 || !avatarRoot) return;
+        avatarRoot.rotation.y += (e.touches[0].clientX - prevPointerX) * 0.01;
+        prevPointerX = e.touches[0].clientX;
+      }, { passive: true });
+
+      window.addEventListener('resize', resizeAvatarCanvas);
+      renderAvatarLoop();
+    }
+
+    function resizeAvatarCanvas() {
+      const wrapper = document.getElementById('avatarCanvasWrapper');
+      if (!wrapper || !renderer || !camera) return;
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function renderAvatarLoop() {
+      requestAnimationFrame(renderAvatarLoop);
+      if (!renderer || !scene || !camera) return;
+
+      const t = performance.now() * 0.006 * avatarSpeed;
+      const alpha = Math.min(0.35, 0.14 * avatarSpeed);
+
+      // Interpolación suave (THREE.MathUtils.lerp)
+      rShoulder.rotation.x = THREE.MathUtils.lerp(rShoulder.rotation.x, currentTargetPose.rArmX, alpha);
+      rShoulder.rotation.z = THREE.MathUtils.lerp(rShoulder.rotation.z, currentTargetPose.rArmZ, alpha);
+      rElbow.rotation.x = THREE.MathUtils.lerp(rElbow.rotation.x, currentTargetPose.rForeX, alpha);
+      rWrist.rotation.z = THREE.MathUtils.lerp(rWrist.rotation.z, currentTargetPose.rWristZ, alpha);
+
+      lShoulder.rotation.x = THREE.MathUtils.lerp(lShoulder.rotation.x, currentTargetPose.lArmX, alpha);
+      lShoulder.rotation.z = THREE.MathUtils.lerp(lShoulder.rotation.z, currentTargetPose.lArmZ, alpha);
+      lElbow.rotation.x = THREE.MathUtils.lerp(lElbow.rotation.x, currentTargetPose.lForeX, alpha);
+      lWrist.rotation.z = THREE.MathUtils.lerp(lWrist.rotation.z, currentTargetPose.lWristZ, alpha);
+
+      // Articulación de dedos (0 = puño cerrado, 1 = palma abierta)
+      const rCurl = (1 - (currentTargetPose.rFingers ?? 0.5)) * 1.1;
+      const lCurl = (1 - (currentTargetPose.lFingers ?? 0.5)) * 1.1;
+      rFingersGroup.forEach((f, idx) => {
+        const factor = (currentTargetPose.rFingers === 0.25 && idx === 0) ? 0.1 : rCurl;
+        f.rotation.x = THREE.MathUtils.lerp(f.rotation.x, -factor, alpha);
+      });
+      lFingersGroup.forEach((f) => {
+        f.rotation.x = THREE.MathUtils.lerp(f.rotation.x, -lCurl, alpha);
       });
 
-      contextSelector.addEventListener('change', function (e) {
-        state.context = e.target.value;
-        renderContextUI();
-      });
+      // Micro-animaciones dinámicas
+      if (activeMotionBehavior.wave) {
+        rElbow.rotation.z = Math.sin(t * 1.6) * 0.25;
+      } else {
+        rElbow.rotation.z = THREE.MathUtils.lerp(rElbow.rotation.z, 0, alpha);
+      }
 
-      staffResponseForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const val = staffTextInput.value;
-        if (val.trim()) {
-          handleStaffReply(val, null, 'welcome');
-          staffTextInput.value = '';
+      if (activeMotionBehavior.pulseChest) {
+        rShoulder.position.z = Math.sin(t * 1.8) * 0.05;
+      } else if (activeMotionBehavior.forwardPush) {
+        rShoulder.position.z = 0.05 + Math.sin(t * 1.4) * 0.04;
+      } else {
+        rShoulder.position.z = THREE.MathUtils.lerp(rShoulder.position.z, 0, alpha);
+      }
+
+      if (activeMotionBehavior.liftBoth) {
+        const yOff = Math.sin(t * 1.4) * 0.05;
+        rShoulder.position.y = 1.24 + yOff;
+        lShoulder.position.y = 1.24 + yOff;
+      } else {
+        rShoulder.position.y = 1.24;
+        lShoulder.position.y = 1.24;
+      }
+
+      // Expresión cefálica (asentimiento / negación)
+      if (headPivot) {
+        if (activeMotionBehavior.nod) {
+          headPivot.rotation.x = Math.sin(t * 1.5) * 0.13;
+          headPivot.rotation.y = THREE.MathUtils.lerp(headPivot.rotation.y, 0, alpha);
+        } else if (activeMotionBehavior.shakeHead) {
+          headPivot.rotation.y = Math.sin(t * 1.7) * 0.18;
+          headPivot.rotation.x = THREE.MathUtils.lerp(headPivot.rotation.x, 0, alpha);
+        } else {
+          headPivot.rotation.x = THREE.MathUtils.lerp(headPivot.rotation.x, 0, alpha);
+          headPivot.rotation.y = THREE.MathUtils.lerp(headPivot.rotation.y, 0, alpha);
         }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    function setAvatarSpeed(spd) {
+      avatarSpeed = spd;
+      ['075', '100', '125'].forEach(k => {
+        document.getElementById(`spd${k}`).className = 'px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 smooth-transition cursor-pointer';
       });
+      const activeK = spd === 0.75 ? '075' : spd === 1.25 ? '125' : '100';
+      document.getElementById(`spd${activeK}`).className = 'px-2 py-1 rounded-md bg-white text-slate-900 shadow-2xs smooth-transition cursor-pointer';
+    }
 
-      btnReplayAvatar.addEventListener('click', function () {
-        statusBadgeB.textContent = 'Repitiendo...';
-        setTimeout(function () {
-          statusBadgeB.textContent = 'Avatar Listo';
-        }, 1400);
-      });
+    function replayLastAvatarSequence() {
+      if (lastAvatarGlosas.length === 0) {
+        executeAvatarSequence(['HOLA', 'BUENOS_DIAS', 'AYUDA']);
+        return;
+      }
+      executeAvatarSequence(lastAvatarGlosas);
+    }
 
-      btnClearHistory.addEventListener('click', function () {
-        chatHistory.innerHTML = '<div class="text-center py-5 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Historial limpio. Listo para nueva atención.</div>';
-      });
+    async function executeAvatarSequence(glosas) {
+      if (isAvatarPlaying) return;
+      isAvatarPlaying = true;
+      lastAvatarGlosas = glosas;
 
-      tabVista1.addEventListener('click', function () { switchTab('vista1'); });
-      tabVista2.addEventListener('click', function () { switchTab('vista2'); });
+      const stepBadge = document.getElementById('sequenceStepBadge');
+      const titleEl = document.getElementById('avatarActiveGlosaTitle');
+      const subEl = document.getElementById('avatarActiveWordSub');
+      const barEl = document.getElementById('avatarSequenceBar');
+      const descEl = document.getElementById('avatarKinematicDescription');
+      const queueEl = document.getElementById('avatarGlosaQueuePreview');
 
-      let activeDictCat = 'todas';
-      document.querySelectorAll('.dict-filter-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          document.querySelectorAll('.dict-filter-btn').forEach(function (b) {
-            b.className = 'dict-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200';
-          });
-          btn.className = 'dict-filter-btn px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold';
-          activeDictCat = btn.dataset.cat;
-          renderDictionary(activeDictCat, dictSearchInput.value);
+      stepBadge.classList.remove('hidden');
+
+      for (let i = 0; i < glosas.length; i++) {
+        const g = glosas[i];
+        const item = LSB_LEXICON_50.find(x => x.glosa === g) || LSB_LEXICON_50[0];
+
+        stepBadge.textContent = `Seña ${i + 1} de ${glosas.length}`;
+        titleEl.textContent = item.glosa;
+        subEl.textContent = item.palabra;
+        descEl.textContent = item.desc;
+        barEl.style.width = `${Math.round(((i + 1) / glosas.length) * 100)}%`;
+
+        queueEl.innerHTML = glosas.map((qg, idx) => `
+          <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+            idx === i ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-600'
+          }">${qg}</span>
+        `).join('');
+
+        currentTargetPose = { ...item.pose };
+        activeMotionBehavior = item.pose;
+
+        await new Promise(res => setTimeout(res, Math.round(1250 / avatarSpeed)));
+      }
+
+      // Retorno a reposo
+      currentTargetPose = {
+        rArmX: -0.12, rArmZ: -0.14, rForeX: -0.22, rWristZ: 0,
+        lArmX: -0.12, lArmZ: 0.14, lForeX: -0.22, lWristZ: 0,
+        rFingers: 0.3, lFingers: 0.3
+      };
+      activeMotionBehavior = {};
+      stepBadge.classList.add('hidden');
+      titleEl.textContent = 'SECUENCIA COMPLETADA';
+      subEl.textContent = 'Listo para nueva intervención';
+      setTimeout(() => { if (!isAvatarPlaying) barEl.style.width = '0%'; }, 1200);
+      isAvatarPlaying = false;
+    }
+
+    // =========================================================================
+    // 9. SIMULADOR CONVERSACIONAL RÁPIDO (BARRA INFERIOR)
+    // =========================================================================
+    function renderSimulatorBar() {
+      const preset = SIMULATOR_PRESETS[currentScenario];
+      document.getElementById('simulatorScenarioLabel').textContent = `${preset.label}:`;
+      const container = document.getElementById('simulatorChipsContainer');
+
+      const signChips = preset.sordoSigns.map(g => `
+        <button onclick="simulateSordoSign('${g}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold font-mono flex items-center gap-1 smooth-transition cursor-pointer" title="Simular seña del usuario sordo">
+          <span>+ ${g}</span>
+        </button>
+      `).join('');
+
+      const phraseChips = preset.officialPhrases.map(p => {
+        const safeP = p.replace(/'/g, "\\'");
+        return `
+          <button onclick="processOfficialSentenceToLSB('${safeP}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-900 border border-slate-200 hover:border-blue-200 text-[11px] font-medium smooth-transition cursor-pointer truncate max-w-[230px]" title="Simular voz del funcionario: ${p}">
+            "${p}"
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = signChips + `<span class="text-slate-300 mx-1 hidden sm:inline">|</span>` + phraseChips;
+    }
+
+    function simulateSordoSign(glosa) {
+      addGlosaToSignDraft(glosa);
+      lastHandSeenTime = performance.now();
+    }
+
+    // =========================================================================
+    // 10. MODAL DICCIONARIO LSB (50 GLOSAS + BUSCADOR + EJECUCIÓN 3D)
+    // =========================================================================
+    function openDictionaryModal() {
+      document.getElementById('dictionaryModal').classList.remove('hidden');
+      renderDictionaryCards();
+    }
+
+    function closeDictionaryModal() {
+      document.getElementById('dictionaryModal').classList.add('hidden');
+    }
+
+    function renderDictionaryCategoryTabs() {
+      const container = document.getElementById('dictionaryCategoryTabs');
+      const allTab = `
+        <button onclick="selectDictCategory('todas')" class="px-3 py-1.5 rounded-xl text-xs font-bold smooth-transition cursor-pointer ${
+          activeDictCat === 'todas' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">Todas (50)</button>
+      `;
+      const catTabs = DICT_CATEGORIES.map(c => `
+        <button onclick="selectDictCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold smooth-transition cursor-pointer ${
+          activeDictCat === c.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${c.label}</button>
+      `).join('');
+
+      container.innerHTML = allTab + catTabs;
+    }
+
+    function selectDictCategory(catId) {
+      activeDictCat = catId;
+      renderDictionaryCategoryTabs();
+      renderDictionaryCards();
+    }
+
+    function renderDictionaryCards() {
+      const grid = document.getElementById('dictionaryCardsGrid');
+      const q = (document.getElementById('dictionarySearchInput')?.value || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
+      let list = activeDictCat === 'todas'
+        ? LSB_LEXICON_50
+        : LSB_LEXICON_50.filter(x => x.categoria === activeDictCat);
+
+      if (q) {
+        list = list.filter(x => {
+          const p = x.palabra.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const g = x.glosa.toLowerCase();
+          const d = x.desc.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          return p.includes(q) || g.includes(q) || d.includes(q);
         });
-      });
+      }
 
-      dictSearchInput.addEventListener('input', function (e) {
-        renderDictionary(activeDictCat, e.target.value);
-      });
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-500">No se encontraron glosas con "${q}".</div>`;
+        return;
+      }
 
-      window.addEventListener('load', function () {
-        renderContextUI();
-        renderDictionary('todas', '');
-        startAvatarLoop();
-      });
-    })();
+      grid.innerHTML = list.map(item => `
+        <div class="bg-white rounded-xl p-4 border border-slate-200 hover:border-blue-900/40 shadow-2xs flex flex-col justify-between gap-3 smooth-transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-emerald-400 font-mono text-[11px] font-bold">${item.glosa}</span>
+              <span class="text-[10px] font-semibold uppercase text-slate-400">${item.categoria}</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 mb-1">${item.palabra}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+          </div>
+          <button onclick="runGlosaFromDictionary('${item.glosa}')" class="w-full py-2 px-3 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 smooth-transition cursor-pointer">
+            <i data-lucide="play-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Ejecutar en Avatar 3D</span>
+          </button>
+        </div>
+      `).join('');
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function runGlosaFromDictionary(glosa) {
+      closeDictionaryModal();
+      executeAvatarSequence([glosa]);
+    }
+
+    // =========================================================================
+    // 11. TELEMETRÍA FPS EN VIVO
+    // =========================================================================
+    function startFpsTelemetry() {
+      let frames = 0;
+      let lastT = performance.now();
+      function loop() {
+        frames++;
+        const now = performance.now();
+        if (now - lastT >= 1000) {
+          document.getElementById('telemetryFps').textContent = Math.min(60, frames);
+          frames = 0;
+          lastT = now;
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
   </script>
 </body>
 </html>
